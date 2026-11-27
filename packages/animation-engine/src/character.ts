@@ -152,6 +152,11 @@ export function evaluateCharacter(rig: CharacterRig, input: CharacterInput, root
     }
   }
 
+  if (hasTail(rig)) {
+    // Optional "tail" bone: a slow sway, quicker while speaking.
+    bone("tail").rotation += 7 * Math.sin(t * (speaking ? 9 : 2.6) + phase);
+  }
+
   // 3. Face.
   const clipExpr = getClip(cur.clip).expression;
   const exprNow = expressionAt(input, t, clipExpr);
@@ -196,6 +201,16 @@ export function evaluateCharacter(rig: CharacterRig, input: CharacterInput, root
   for (const id in local) world[id] = multiply(placed, local[id]);
 
   return { pose, slots, world, expression: expr.id, clip: cur.clip };
+}
+
+const tailCache = new WeakMap<CharacterRig, boolean>();
+function hasTail(rig: CharacterRig): boolean {
+  let v = tailCache.get(rig);
+  if (v === undefined) {
+    v = rig.bones.some((b) => b.id === "tail");
+    tailCache.set(rig, v);
+  }
+  return v;
 }
 
 const restSoleCache = new WeakMap<CharacterRig, number>();

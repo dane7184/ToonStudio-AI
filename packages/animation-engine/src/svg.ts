@@ -49,14 +49,15 @@ export function renderCharacterSvg(rig: CharacterRig, options: CharacterSvgOptio
   };
   const frame = evaluateCharacter(rig, input);
   const pad = options.padding ?? 12;
+  const top = rig.height + (rig.headroom ?? 0);
   const w = rig.width + pad * 2;
-  const h = rig.height + pad * 2;
+  const h = top + pad * 2;
   const outH = options.height ?? h;
   const outW = (outH * w) / h;
   const palette = mergePalette(rig.palette, options.palette ?? {});
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${f(outW)}" height="${f(outH)}" ` +
-    `viewBox="${f(-w / 2)} ${f(-rig.height - pad)} ${f(w)} ${f(h)}">` +
+    `viewBox="${f(-w / 2)} ${f(-top - pad)} ${f(w)} ${f(h)}">` +
     characterFrameSvg(rig, frame, palette) +
     `</svg>`
   );

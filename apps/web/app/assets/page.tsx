@@ -47,7 +47,7 @@ export default function AssetLibraryPage() {
                   <h2 className="mt-2 font-medium">{c.name}</h2>
                   <p className="text-xs text-muted-foreground">{c.description}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {c.parts.length} layers · {c.bones.length} bones · hairstyles: {c.hairStyles.map((h) => h.name).join(", ")}
+                    {c.parts.length} layers · {c.bones.length} bones · {(c.hairLabel ?? "Hairstyles").toLowerCase()}: {c.hairStyles.map((h) => h.name).join(", ")}
                   </p>
                 </article>
               ))}

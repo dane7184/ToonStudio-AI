@@ -59,8 +59,8 @@ describe("matrix math", () => {
 });
 
 describe("character rig transformations", () => {
-  it("ships six valid rigs with all required layers", () => {
-    expect(CHARACTERS.map((c) => c.id).sort()).toEqual(["office-worker", "schoolboy", "schoolgirl", "teacher", "young-man", "young-woman"]);
+  it("ships ten valid rigs with all required layers", () => {
+    expect(CHARACTERS.map((c) => c.id).sort()).toEqual(["cat", "dog", "office-worker", "rabbit", "schoolboy", "schoolgirl", "teacher", "turtle", "young-man", "young-woman"]);
     for (const c of CHARACTERS) {
       expect(validateRig(c)).toEqual([]);
       const bones = new Set(c.bones.map((b) => b.id));
@@ -73,6 +73,42 @@ describe("character rig transformations", () => {
         expect(c.parts.some((p) => p.id === part)).toBe(true);
       expect(c.hairStyles.length).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it("animal rigs run every clip and expression, and wag their tails", () => {
+    const animals = ["rabbit", "dog", "cat", "turtle"].map((id) => getCharacter(id)!);
+    const base = { segments: [], baseExpression: "neutral", expressionSegments: [], viseme: null, seed: 3 };
+    for (const animal of animals) {
+      expect(animal.bones.some((b) => b.id === "tail")).toBe(true);
+      expect(animal.parts.some((p) => p.id === "tail" && p.bone === "tail")).toBe(true);
+      expect(animal.hairLabel).toBe(animal.id === "turtle" ? "Headwear" : "Ears");
+      // Every style of the "hair" slot (ears / headwear) has art, and every clip gives finite matrices.
+      for (const style of animal.hairStyles) expect(animal.parts.some((p) => p.slot === "hair" && p.variant === style.id)).toBe(true);
+      for (const clip of Object.keys(CLIPS)) {
+        for (const expression of Object.keys(EXPRESSIONS)) {
+          const frame = evaluateCharacter(animal, { ...base, time: 0.37, baseClip: clip, baseExpression: expression });
+          expect(Object.values(frame.world).every((m) => m.every(Number.isFinite)), `${animal.id} ${clip}`).toBe(true);
+          expect(visibleParts(animal, frame.slots).length, `${animal.id} ${expression}`).toBeGreaterThan(20);
+        }
+      }
+      // The tail sways over time, deterministically; the same instant gives the same pose.
+      const at = (time: number) => evaluateCharacter(animal, { ...base, time, baseClip: "idle" }).pose.tail.rotation;
+      expect(at(0.5)).toBe(at(0.5));
+      expect(at(0.5)).not.toBe(at(1.1));
+      expect(Math.abs(at(0.5))).toBeLessThanOrEqual(7);
+      // Feet stay on the ground like everyone else's.
+      const frame = evaluateCharacter(animal, { ...base, time: 0.2, baseClip: "jumping" });
+      expect(Number.isFinite(apply(frame.world.footL, 0, 0).y)).toBe(true);
+    }
+    // People have no tail bone and are untouched by the wag.
+    expect(evaluateCharacter(getCharacter("teacher")!, { ...base, time: 0.5, baseClip: "idle" }).pose.tail).toBeUndefined();
+    // Thumbnails leave room for tall ears.
+    const rabbit = getCharacter("rabbit")!;
+    expect(rabbit.headroom).toBeGreaterThan(80);
+    const viewBox = /viewBox="([^"]+)"/.exec(renderCharacterSvg(rabbit, { padding: 10 }))![1].split(" ").map(Number);
+    expect(viewBox[1]).toBe(-(rabbit.height + rabbit.headroom! + 10));
+    expect(viewBox[3]).toBe(rabbit.height + rabbit.headroom! + 20);
+    expect(getCharacter("teacher")!.headroom).toBeUndefined();
   });
 
   it("propagates parent rotation to children (hierarchy + pivots)", () => {

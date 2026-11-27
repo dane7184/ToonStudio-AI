@@ -81,6 +81,10 @@ export interface CharacterRig {
   slots: Record<string, string>;
   /** Selectable hairstyles (variants of the "hair" slot). */
   hairStyles: { id: string; name: string }[];
+  /** What the "hair" slot is called for this character when it is not hair (e.g. "Ears"). */
+  hairLabel?: string;
+  /** Rig units by which parts rise above `height` in the rest pose (tall ears); only used to frame thumbnails. */
+  headroom?: number;
   /** Suggested voice gender for TTS defaults. */
   voice?: "male" | "female" | "child";
   bones: RigBone[];

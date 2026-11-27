@@ -482,7 +482,7 @@ const CharacterProperties = memo(function CharacterProperties({ obj }: { obj: Ch
             ))}
           </select>
         </Row>
-        <Row label="Hairstyle">
+        <Row label={rig.hairLabel ?? "Hairstyle"}>
           <Select value={obj.customization.hairStyle ?? rig.slots.hair} options={rig.hairStyles.map((h) => ({ value: h.id, label: h.name }))} onChange={(v) => edit((o) => void (o.customization.hairStyle = v))} />
         </Row>
         <Row label="Skin">
