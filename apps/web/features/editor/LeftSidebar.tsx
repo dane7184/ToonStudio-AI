@@ -13,7 +13,9 @@ import { Button } from "@/components/ui/button";
 import { AiPanel } from "@/features/ai/AiPanel";
 import { AudioPanel } from "@/features/audio/AudioPanel";
 import { CharacterThumb, svgDataUrl } from "@/features/characters/CharacterThumb";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { makeCharacter, makeImageProp, makeProp, makeText, TEXT_PRESETS } from "@/lib/factories";
+import { EXTRA_TEXT_PRESETS, SCENE_TEMPLATES, sceneCast } from "@/lib/presets";
 import { cn } from "@/lib/utils";
 import { projectService } from "@/services/project-service";
 import { projectAssets } from "@/stores/assets";
@@ -140,11 +142,31 @@ function ScenesPanel() {
           </div>
         );
       })}
-      <Button variant="outline" onClick={() => e().addScene()}>
-        <Plus /> Add scene
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="outline" data-testid="add-scene" />}>
+          <Plus /> Add scene
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-72">
+          {SCENE_TEMPLATES.map((template) => (
+            <DropdownMenuItem key={template.id} onClick={() => addFromTemplate(template.id)} className="flex-col items-start gap-0">
+              <span className="font-medium">{template.name}</span>
+              <span className="text-xs text-muted-foreground">{template.description}</span>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
+}
+
+/** Add a scene from a template after the active scene, reusing that scene's background and cast. */
+function addFromTemplate(templateId: string) {
+  const s = useEditor.getState();
+  const template = SCENE_TEMPLATES.find((t) => t.id === templateId);
+  if (!s.project || !template) return;
+  const active = s.project.scenes.find((sc) => sc.id === s.activeSceneId) ?? s.project.scenes[s.project.scenes.length - 1];
+  const scene = template.build({ portrait: s.project.aspectRatio === "9:16", cast: sceneCast(active), backgroundId: active?.backgroundId ?? null, backgroundColor: active?.backgroundColor ?? "#1e1b2e" });
+  s.addScene(template.id === "blank" ? { ...scene, name: `Scene ${s.project.scenes.length + 1}` } : scene);
 }
 
 function dragPayload(kind: "character" | "prop", id: string) {
@@ -383,8 +405,8 @@ function ExpressionsPanel() {
 function TextPanel() {
   const selected = useSelectedObject();
   const scene = useActiveScene();
-  function add(style: TextObject["style"]) {
-    const patch: Partial<TextObject> = {};
+  function add(style: TextObject["style"], preset: Partial<TextObject> = {}) {
+    const patch: Partial<TextObject> = { ...preset };
     const t = activeSceneTime();
     if (scene && t > 0.05 && t < scene.duration - 0.3) patch.start = Math.round(t * 100) / 100;
     if ((style === "speech" || style === "thought") && selected?.type === "character") {
@@ -402,6 +424,14 @@ function TextPanel() {
           <button key={style} type="button" onClick={() => add(style)} className="flex items-center gap-3 rounded-lg border bg-card p-3 text-left transition-colors hover:border-primary">
             <TextPreview style={style} />
             <span className="font-medium">{TEXT_PRESETS[style].label}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-4 mb-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Presets</div>
+      <div className="grid grid-cols-2 gap-1.5">
+        {EXTRA_TEXT_PRESETS.map((preset) => (
+          <button key={preset.id} type="button" onClick={() => add(preset.style, preset.patch)} className="rounded-lg border bg-card px-2 py-2 text-left text-xs transition-colors hover:border-primary" data-testid={`text-preset-${preset.id}`}>
+            {preset.label}
           </button>
         ))}
       </div>

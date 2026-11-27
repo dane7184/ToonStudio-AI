@@ -152,7 +152,7 @@ async function main() {
   await page.getByTestId("stage-overlay").waitFor({ timeout: 60000 });
   await page.locator("nav[aria-label='Asset panels'] button", { hasText: "Scenes" }).click();
   await page.waitForTimeout(800);
-  check("reload keeps the added scene", (await page.locator("button[aria-current]").count()) === 4, `${await page.locator("button[aria-current]").count()} scenes`);
+  check("reload keeps the added scene", (await page.getByTestId("scene-strip-item").count()) === 4, `${await page.getByTestId("scene-strip-item").count()} scenes`);
   check("reload keeps the duplicated object", (await bars()) === barsBefore + 1, `${await bars()}`);
   await shot("06c-after-reload");
 

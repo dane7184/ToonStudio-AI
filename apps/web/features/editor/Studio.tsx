@@ -1,19 +1,22 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Check, Download, Eye, Gauge, Loader2, PanelLeft, PanelRight, Redo2, Save, Undo2 } from "lucide-react";
+import { ArrowLeft, Check, Download, Eye, Gauge, History, Loader2, PanelLeft, PanelRight, Redo2, Save, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { locate, objectTransformAt } from "@toonstudio/animation-engine";
+import type { Project } from "@toonstudio/scene-schema";
 import type { AspectRatio } from "@toonstudio/shared-types";
 import { Tip } from "@/components/tip";
 import { Button } from "@/components/ui/button";
+import { VersionsDialog } from "@/features/backup/VersionsDialog";
 import { ExportDialog } from "@/features/export/ExportDialog";
 import { deleteSelectedSegment, splitAtPlayhead, Timeline, toggleKeyframeAtPlayhead } from "@/features/timeline/Timeline";
 import { startDrag } from "@/hooks/use-drag";
-import { AudioEngine } from "@/lib/audio/audio-engine";
+import { audioChanged, AudioEngine } from "@/lib/audio/audio-engine";
 import { setAnimatable } from "@/lib/keyframes";
+import { copySelection, pasteClipboard } from "@/lib/timeline-edit";
 import type { StageRenderer } from "@/lib/stage/stage-renderer";
 import { backendAvailable } from "@/services/api";
 import { projectService } from "@/services/project-service";
@@ -54,7 +57,9 @@ function Splitter({ direction, onDrag, label }: { direction: "x" | "y"; onDrag(d
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 export function Studio({ projectId }: { projectId: string }) {
-  const project = useEditor((s) => s.project);
+  // Only what this shell needs: subscribing to the whole document here would re-render every panel on every edit.
+  const ready = useEditor((s) => !!s.project);
+  const aspectRatio = useEditor((s) => s.project?.aspectRatio ?? "9:16");
   const leftOpen = useEditor((s) => s.leftOpen);
   const rightOpen = useEditor((s) => s.rightOpen);
   const lowRes = useEditor((s) => s.lowResPreview);
@@ -64,6 +69,7 @@ export function Studio({ projectId }: { projectId: string }) {
   const [timelineH, setTimelineH] = useState(250);
   const [preview, setPreview] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [history, setHistory] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const loaded = useQuery({
@@ -119,15 +125,7 @@ export function Studio({ projectId }: { projectId: string }) {
     useEditor.getState().markSaved(state.revision);
   }, []);
 
-  // Autosave shortly after the last change, and when leaving the page.
-  const revision = useEditor((s) => s.revision);
-  const savedRevision = useEditor((s) => s.savedRevision);
-  const dirty = revision !== savedRevision;
-  useEffect(() => {
-    if (!dirty || !project) return;
-    const timer = setTimeout(() => void saveNow(), 1500);
-    return () => clearTimeout(timer);
-  }, [revision, dirty, project, saveNow]);
+  // Save when leaving the page (autosave after edits lives in <Autosave />).
   useEffect(() => {
     const flush = () => {
       const s = useEditor.getState();
@@ -145,12 +143,11 @@ export function Studio({ projectId }: { projectId: string }) {
     const engine = new AudioEngine(playback, () => useEditor.getState().project, projectAssets.resolve);
     engine.attach();
     engine.preload();
-    let lastAudio: unknown = null;
+    let lastAudio: Project | null = useEditor.getState().project;
     const off = useEditor.subscribe((s) => {
-      // Re-read the audio whenever a clip or a scene length changes.
-      const key = s.project ? JSON.stringify([s.project.audio, s.project.scenes.map((sc) => [sc.duration, sc.audio])]) : "";
-      if (key === lastAudio) return;
-      lastAudio = key;
+      // Re-read the audio whenever a clip, a scene length or the scene order changes.
+      if (!audioChanged(lastAudio, s.project)) return;
+      lastAudio = s.project;
       engine.preload();
       if (playback.isPlaying()) void engine.start();
     });
@@ -174,7 +171,10 @@ export function Studio({ projectId }: { projectId: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      const typing = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
+      // Sliders, checkboxes and colour pickers keep the focus after use but take no text:
+      // shortcuts still work there, except the keys those controls use themselves.
+      const control = !!el && el.tagName === "INPUT" && ["range", "checkbox", "radio", "color", "file", "button"].includes((el as HTMLInputElement).type);
+      const typing = !!el && !control && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
       const s = useEditor.getState();
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
@@ -184,6 +184,7 @@ export function Studio({ projectId }: { projectId: string }) {
         return;
       }
       if (typing || document.querySelector('[role="dialog"]')) return;
+      if (control && (e.key === " " || e.key.startsWith("Arrow") || e.key === "Home" || e.key === "End")) return;
       if (mod && key === "z") {
         e.preventDefault();
         if (e.shiftKey) s.redo();
@@ -191,6 +192,19 @@ export function Studio({ projectId }: { projectId: string }) {
       } else if (mod && key === "y") {
         e.preventDefault();
         s.redo();
+      } else if (mod && (key === "c" || key === "x")) {
+        // Leave the browser's own copy alone when text on the page is selected.
+        if (window.getSelection()?.toString()) return;
+        const what = copySelection();
+        if (!what) return;
+        e.preventDefault();
+        if (key === "x" && !deleteSelectedSegment() && s.selectedId) s.removeObject(s.selectedId);
+        toast.success(`${key === "x" ? "Cut" : "Copied"} ${what}. Paste with Ctrl+V, in this or another scene.`);
+      } else if (mod && key === "v") {
+        e.preventDefault();
+        const result = pasteClipboard();
+        if (result.ok) toast.success(result.message);
+        else toast.info(result.message);
       } else if (mod && key === "d") {
         e.preventDefault();
         if (s.selectedId) s.duplicateObject(s.selectedId);
@@ -219,6 +233,13 @@ export function Studio({ projectId }: { projectId: string }) {
           if (dy) setAnimatable(o, "y", Math.round((now.y + dy) * 10000) / 10000, t);
         });
       } else if (e.key === "Home") playback.seek(0);
+      else if (e.key === "End") playback.seek(playback.getDuration());
+      else if (e.key === "," || e.key === ".") {
+        // One frame back / forward.
+        playback.pause();
+        const fps = s.project?.fps ?? 30;
+        playback.seek(Math.max(0, Math.round(playback.getTime() * fps + (e.key === "," ? -1 : 1)) / fps));
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -234,7 +255,7 @@ export function Studio({ projectId }: { projectId: string }) {
       </div>
     );
   }
-  if (!project) {
+  if (!ready) {
     return (
       <div className="flex h-full items-center justify-center text-muted-foreground">
         <Loader2 className="mr-2 size-4 animate-spin" /> Opening project
@@ -252,22 +273,25 @@ export function Studio({ projectId }: { projectId: string }) {
           </Button>
         </Tip>
         <ProjectName />
-        <span className="ml-1 flex w-28 items-center gap-1 text-xs text-muted-foreground" data-testid="save-status">
-          {saving ? (
-            <>
-              <Loader2 className="size-3 animate-spin" /> Saving
-            </>
-          ) : dirty ? (
-            "Unsaved changes"
-          ) : (
-            <>
-              <Check className="size-3" /> Saved locally
-            </>
-          )}
-        </span>
+        <SaveStatus saving={saving} />
+        <Autosave save={saveNow} />
         <Tip label="Save" shortcut="Ctrl+S">
           <Button variant="ghost" size="icon-sm" onClick={() => void saveNow(false)} aria-label="Save">
             <Save />
+          </Button>
+        </Tip>
+        <Tip label="Version history: go back to an earlier state of this project">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Version history"
+            data-testid="versions-open"
+            onClick={async () => {
+              if (await backendAvailable()) setHistory(true);
+              else toast.error("Version history is kept by the local server. Start it with scripts/start.");
+            }}
+          >
+            <History />
           </Button>
         </Tip>
         <span className="mx-1 h-5 w-px bg-border" />
@@ -283,7 +307,7 @@ export function Studio({ projectId }: { projectId: string }) {
           <select
             aria-label="Aspect ratio"
             className="h-7 rounded-md border border-input bg-background/60 px-1.5 text-xs text-foreground outline-none"
-            value={project.aspectRatio}
+            value={aspectRatio}
             onChange={(ev) => e().mutate((d) => void (d.aspectRatio = ev.target.value as AspectRatio))}
           >
             <option value="9:16">9:16</option>
@@ -332,7 +356,7 @@ export function Studio({ projectId }: { projectId: string }) {
         )}
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="min-h-0 flex-1">
-            <CanvasStage project={project} rendererRef={rendererRef} />
+            <CanvasStage rendererRef={rendererRef} />
           </div>
           <Splitter direction="y" label="Resize timeline" onDrag={(d) => setTimelineH((h) => clamp(h - d, 120, 560))} />
           <div className="shrink-0" style={{ height: timelineH }}>
@@ -348,9 +372,47 @@ export function Studio({ projectId }: { projectId: string }) {
           </>
         ) : null}
       </div>
-      <PreviewDialog project={project} open={preview} onOpenChange={setPreview} />
-      <ExportDialog project={project} open={exporting} onOpenChange={setExporting} save={saveForExport} />
+      {preview ? <OpenDialog render={(project) => <PreviewDialog project={project} open onOpenChange={setPreview} />} /> : null}
+      {history ? <VersionsDialog projectId={projectId} open onOpenChange={setHistory} save={saveForExport} /> : null}
+      {exporting ? <OpenDialog render={(project) => <ExportDialog project={project} open onOpenChange={setExporting} save={saveForExport} />} /> : null}
     </div>
+  );
+}
+
+/** Dialogs need the whole document, but only while they are open. */
+function OpenDialog({ render }: { render(project: Project): React.ReactNode }) {
+  const project = useEditor((s) => s.project);
+  return project ? render(project) : null;
+}
+
+/** Saves shortly after the last change. Renders nothing; it exists so that edits re-render this, not the studio. */
+function Autosave({ save }: { save(): Promise<void> }) {
+  const revision = useEditor((s) => s.revision);
+  const dirty = useEditor((s) => s.revision !== s.savedRevision);
+  useEffect(() => {
+    if (!dirty) return;
+    const timer = setTimeout(() => void save(), 1500);
+    return () => clearTimeout(timer);
+  }, [revision, dirty, save]);
+  return null;
+}
+
+function SaveStatus({ saving }: { saving: boolean }) {
+  const dirty = useEditor((s) => s.revision !== s.savedRevision);
+  return (
+    <span className="ml-1 flex w-28 items-center gap-1 text-xs text-muted-foreground" data-testid="save-status">
+      {saving ? (
+        <>
+          <Loader2 className="size-3 animate-spin" /> Saving
+        </>
+      ) : dirty ? (
+        "Unsaved changes"
+      ) : (
+        <>
+          <Check className="size-3" /> Saved locally
+        </>
+      )}
+    </span>
   );
 }
 

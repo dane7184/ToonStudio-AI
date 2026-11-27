@@ -43,7 +43,8 @@ interface EditorState {
   removeObject(id: string): void;
   duplicateObject(id: string): void;
   reorderObject(id: string, direction: "front" | "back" | "forward" | "backward"): void;
-  addScene(): void;
+  /** Add a scene after the active one: a blank one, or a prepared one (a scene template). */
+  addScene(prepared?: Scene): void;
   duplicateScene(id: string): void;
   removeScene(id: string): void;
   moveScene(id: string, delta: number): void;
@@ -232,12 +233,12 @@ export const useEditor = create<EditorState>((set, get) => ({
     });
   },
 
-  addScene() {
-    const id = newId("scene");
+  addScene(prepared) {
+    const id = prepared?.id ?? newId("scene");
     get().mutate((draft) => {
       const active = draft.scenes.findIndex((s) => s.id === get().activeSceneId);
       const previous = draft.scenes[active] ?? draft.scenes[draft.scenes.length - 1];
-      const scene = createScene({
+      const scene = prepared ?? createScene({
         id,
         name: `Scene ${draft.scenes.length + 1}`,
         backgroundId: previous?.backgroundId ?? null,

@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowDownToLine, ArrowUpToLine, ChevronDown, ChevronUp, Copy, FlipHorizontal2, Maximize, Minus, Plus, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { apply, cameraAt, cameraMatrix, drawOrder, invert, objectTransformAt, stageSize } from "@toonstudio/animation-engine";
-import type { Project, Scene, SceneObject } from "@toonstudio/scene-schema";
+import type { Scene, SceneObject } from "@toonstudio/scene-schema";
 import { Tip } from "@/components/tip";
 import { Button } from "@/components/ui/button";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuTrigger } from "@/components/ui/context-menu";
@@ -32,7 +32,9 @@ function pointInBox(box: ObjectBox, x: number, y: number): boolean {
   return Math.abs(lx) <= box.width / 2 && Math.abs(ly) <= box.height / 2;
 }
 
-export function CanvasStage({ project, rendererRef }: { project: Project; rendererRef: React.RefObject<StageRenderer | null> }) {
+export function CanvasStage({ rendererRef }: { rendererRef: React.RefObject<StageRenderer | null> }) {
+  // The document itself is read by <LiveStage /> below, so an edit redraws the canvas without re-rendering this component.
+  const aspectRatio = useEditor((s) => s.project?.aspectRatio ?? "9:16");
   const selectedId = useEditor((s) => s.selectedId);
   const lowRes = useEditor((s) => s.lowResPreview);
   const activeSceneId = useEditor((s) => s.activeSceneId);
@@ -45,7 +47,7 @@ export function CanvasStage({ project, rendererRef }: { project: Project; render
   const [viewport, setViewport] = useState({ width: 800, height: 600 });
   const [zoom, setZoom] = useState(1);
 
-  const stage = stageSize(project);
+  const stage = useMemo(() => stageSize({ aspectRatio }), [aspectRatio]);
   const fit = Math.max(0.02, Math.min((viewport.width - 48) / stage.width, (viewport.height - 48) / stage.height));
   const viewScale = fit * zoom;
   const cssWidth = Math.round(stage.width * viewScale);
@@ -91,7 +93,8 @@ export function CanvasStage({ project, rendererRef }: { project: Project; render
     el.style.transform = `translate(-50%, -50%) rotate(${box.rotation}deg)`;
   }, [camera, rendererRef]);
 
-  useEffect(updateOverlay, [updateOverlay, selectedId, activeSceneId, viewScale, project]);
+  // After an edit the stage redraws and calls updateOverlay itself (onDraw).
+  useEffect(updateOverlay, [updateOverlay, selectedId, activeSceneId, viewScale]);
 
   const toStage = useCallback(
     (clientX: number, clientY: number) => {
@@ -261,24 +264,16 @@ export function CanvasStage({ project, rendererRef }: { project: Project; render
   }, []);
 
   const editor = useEditor.getState;
-  const selected = useEditor((s) => s.project?.scenes.find((sc) => sc.id === s.activeSceneId)?.objects.find((o) => o.id === s.selectedId) ?? null);
+  // The menu needs to know what is selected, not where it is: a primitive here keeps drags from re-rendering the stage chrome.
+  const selectedType = useEditor((s) => s.project?.scenes.find((sc) => sc.id === s.activeSceneId)?.objects.find((o) => o.id === s.selectedId)?.type ?? null);
+  const selected = selectedId && selectedType ? { id: selectedId, type: selectedType } : null;
 
   return (
     <div className="relative h-full w-full bg-canvas">
       <div ref={viewportRef} className="absolute inset-0 overflow-auto" onWheel={onWheel}>
         <div className="flex min-h-full min-w-full items-center justify-center p-6" style={{ width: cssWidth + 48, height: cssHeight + 48 }}>
           <div className="relative shrink-0 overflow-hidden rounded-sm shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_12px_40px_rgba(0,0,0,0.45)]" style={{ width: cssWidth, height: cssHeight }}>
-            <StageView
-              project={project}
-              clock={playback}
-              width={cssWidth}
-              height={cssHeight}
-              quality={lowRes ? 0.5 : 1}
-              onRenderer={(r) => {
-                rendererRef.current = r;
-              }}
-              onDraw={updateOverlay}
-            />
+            <LiveStage width={cssWidth} height={cssHeight} quality={lowRes ? 0.5 : 1} rendererRef={rendererRef} onDraw={updateOverlay} />
             <ContextMenu>
               <ContextMenuTrigger
                 render={
@@ -375,4 +370,17 @@ export function CanvasStage({ project, rendererRef }: { project: Project; render
       </div>
     </div>
   );
+}
+
+/** The canvas, bound to the document: the only part of the stage that re-renders on every edit. */
+function LiveStage({ width, height, quality, rendererRef, onDraw }: { width: number; height: number; quality: number; rendererRef: React.RefObject<StageRenderer | null>; onDraw(): void }) {
+  const project = useEditor((s) => s.project);
+  const onRenderer = useCallback(
+    (r: StageRenderer | null) => {
+      rendererRef.current = r;
+    },
+    [rendererRef],
+  );
+  if (!project) return null;
+  return <StageView project={project} clock={playback} width={width} height={height} quality={quality} onRenderer={onRenderer} onDraw={onDraw} />;
 }

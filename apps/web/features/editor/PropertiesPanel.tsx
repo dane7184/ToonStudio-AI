@@ -2,7 +2,9 @@
 
 import { ArrowDownToLine, ArrowUpToLine, ChevronDown, ChevronUp, Copy, Diamond, FlipHorizontal2, Plus, Trash2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useState, useSyncExternalStore } from "react";
+import { memo, useState, useSyncExternalStore } from "react";
+import { toast } from "sonner";
+import { useShallow } from "zustand/react/shallow";
 import { cameraAt, CLIPS, CLOTHING_COLORS, EASE_OPTIONS, EXPRESSIONS, HAIR_COLORS, mergePalette, objectTransformAt, SKIN_TONES } from "@toonstudio/animation-engine";
 import { getCharacter } from "@toonstudio/character-assets";
 import {
@@ -13,10 +15,12 @@ import type { AspectRatio } from "@toonstudio/shared-types";
 import { Tip } from "@/components/tip";
 import { Button } from "@/components/ui/button";
 import { addKeyframe, isAnimated, keyframeAt, removeKeyframe, setAnimatable } from "@/lib/keyframes";
+import { applyCameraPreset, applyMotionPreset, CAMERA_PRESETS, currentOutfit, MOTION_PRESETS, OUTFIT_PRESETS } from "@/lib/presets";
 import { cn } from "@/lib/utils";
 import { listVoices } from "@/services/audio-service";
 import { activeSceneStart, activeSceneTime, useActiveScene, useEditor, useSelectedObject } from "@/stores/editor-store";
 import { playback } from "@/stores/playback";
+import { useTimelineSelection, type SegmentRef } from "@/stores/timeline-selection";
 
 const inputClass =
   "h-7 w-full min-w-0 rounded-md border border-input bg-background/60 px-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-50";
@@ -141,26 +145,166 @@ export function PropertiesPanel() {
   return (
     <div className="flex h-full flex-col bg-sidebar" onPointerDownCapture={checkpoint} onFocusCapture={checkpoint}>
       <div className="flex h-9 shrink-0 items-center border-b px-3 font-medium">{obj ? "Properties" : "Scene"}</div>
-      <div className="min-h-0 flex-1 overflow-y-auto">{obj ? <ObjectProperties key={obj.id} obj={obj} /> : <SceneProperties />}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <ClipInspector />
+        {obj ? <ObjectProperties key={obj.id} obj={obj} /> : <SceneProperties />}
+      </div>
     </div>
   );
 }
 
 const live = { history: false } as const;
 
-function ObjectProperties({ obj }: { obj: SceneObject }) {
-  const t = useSceneTime();
-  const scene = useActiveScene();
-  const e = useEditor.getState;
-  const now = objectTransformAt(obj, t);
-  const key = keyframeAt(obj, t);
-  const edit = (recipe: (o: SceneObject) => void) => e().mutateObject(obj.id, recipe, live);
-  const setProp = (prop: KeyframeProp, value: number) => edit((o) => setAnimatable(o, prop, value, activeSceneTime()));
-  const dot = (prop: KeyframeProp) =>
-    isAnimated(obj, prop) ? <Diamond className={cn("size-3 shrink-0", key?.[prop] !== undefined ? "fill-primary text-primary" : "text-primary/60")} aria-label="Animated" /> : null;
+/** memo comparator: re-render only when one of these fields of `obj` changed (a drag changes none of them). */
+function sameFields<T extends object>(fields: readonly (keyof T)[]) {
+  return (a: { obj: T }, b: { obj: T }) => fields.every((f) => a.obj[f] === b.obj[f]);
+}
 
+/** A select that performs an action and returns to its placeholder. */
+function PresetSelect({ placeholder, options, onPick, testId }: { placeholder: string; options: { id: string; name: string }[]; onPick(id: string): void; testId?: string }) {
   return (
-    <>
+    <select
+      className={inputClass}
+      value=""
+      data-testid={testId}
+      aria-label={placeholder}
+      onChange={(ev) => {
+        if (ev.target.value) onPick(ev.target.value);
+      }}
+    >
+      <option value="">{placeholder}</option>
+      {options.map((o) => (
+        <option key={o.id} value={o.id}>
+          {o.name}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** Ready-made moves, written as ordinary keyframes that can be adjusted afterwards. */
+const MotionSection = memo(function MotionSection({ obj }: { obj: SceneObject }) {
+  const apply = (presetId: string) => {
+    const s = useEditor.getState();
+    const scene = s.project?.scenes.find((sc) => sc.id === s.activeSceneId);
+    if (!scene) return;
+    let at: number | null = null;
+    s.mutateObject(obj.id, (o) => void (at = applyMotionPreset(o, presetId, scene.duration, activeSceneTime())), live);
+    if (at === null) toast.info("The object is on stage too briefly for this move.");
+    else playback.seek(activeSceneStart() + at);
+  };
+  const of = (kind: "enter" | "exit" | "emphasis") => MOTION_PRESETS.filter((m) => m.kind === kind);
+  return (
+    <Section
+      title="Motion"
+      action={
+        obj.keyframes.length ? (
+          <Button variant="ghost" size="xs" onClick={() => useEditor.getState().mutateObject(obj.id, (o) => void (o.keyframes = []), live)} data-testid="motion-clear">
+            Clear {obj.keyframes.length} keyframe{obj.keyframes.length === 1 ? "" : "s"}
+          </Button>
+        ) : null
+      }
+    >
+      <Row label="Entrance">
+        <PresetSelect placeholder="Add when it appears…" options={of("enter")} onPick={apply} testId="motion-enter" />
+      </Row>
+      <Row label="Exit">
+        <PresetSelect placeholder="Add before it hides…" options={of("exit")} onPick={apply} testId="motion-exit" />
+      </Row>
+      <Row label="Emphasis">
+        <PresetSelect placeholder="Add at the playhead…" options={of("emphasis")} onPick={apply} testId="motion-emphasis" />
+      </Row>
+    </Section>
+  );
+}, (a, b) => a.obj.id === b.obj.id && a.obj.keyframes.length === b.obj.keyframes.length);
+
+/** Properties of the clip selected on the timeline (an animation, expression or audio clip). */
+function ClipInspector() {
+  const ref = useTimelineSelection((s) => s.segment);
+  const scene = useActiveScene();
+  if (!ref || !scene) return null;
+  const owner = scene.objects.find((o) => o.id === ref.objectId);
+  const anim = ref.kind === "anim" && owner?.type === "character" ? owner.animations.find((a) => a.id === ref.id) : undefined;
+  const expression = ref.kind === "expr" && owner?.type === "character" ? owner.expressions.find((x) => x.id === ref.id) : undefined;
+  const audio = ref.kind === "audio" ? scene.audio.find((a) => a.id === ref.id) : undefined;
+  const clip = anim ?? expression ?? audio;
+  if (!clip) return null;
+  return <ClipFields key={ref.id} segRef={ref} sceneDuration={scene.duration} title={anim ? `Animation clip · ${owner?.name}` : expression ? `Expression clip · ${owner?.name}` : "Audio clip"} anim={anim} expression={expression} audio={audio} />;
+}
+
+function ClipFields({ segRef, sceneDuration, title, anim, expression, audio }: { segRef: SegmentRef; sceneDuration: number; title: string; anim?: CharacterObject["animations"][number]; expression?: CharacterObject["expressions"][number]; audio?: Scene["audio"][number] }) {
+  const clip = (anim ?? expression ?? audio)!;
+  const e = useEditor.getState;
+  const editAnim = (recipe: (a: CharacterObject["animations"][number]) => void) => e().mutateObject(segRef.objectId ?? "", (o) => { const a = o.type === "character" ? o.animations.find((x) => x.id === segRef.id) : undefined; if (a) recipe(a); }, live);
+  const editExpr = (recipe: (x: CharacterObject["expressions"][number]) => void) => e().mutateObject(segRef.objectId ?? "", (o) => { const x = o.type === "character" ? o.expressions.find((y) => y.id === segRef.id) : undefined; if (x) recipe(x); }, live);
+  const editAudio = (recipe: (a: Scene["audio"][number]) => void) => e().mutateScene((s) => { const a = s.audio.find((x) => x.id === segRef.id); if (a) recipe(a); }, live);
+  const timing = (recipe: (c: { start: number; duration: number }) => void) => (anim ? editAnim(recipe) : expression ? editExpr(recipe) : editAudio(recipe));
+  const maxLength = audio?.sourceDuration ? Math.max(0.1, audio.sourceDuration - audio.offset) : 600;
+  return (
+    <div data-testid="clip-inspector">
+      <Section
+        title={title}
+        action={
+          <Button variant="ghost" size="xs" onClick={() => useTimelineSelection.getState().set(null)}>
+            Close
+          </Button>
+        }
+      >
+        {anim ? (
+          <Row label="Clip">
+            <Select value={anim.clip} options={Object.values(CLIPS).map((x) => ({ value: x.id as AnimationId, label: x.name }))} onChange={(v) => editAnim((a) => void (a.clip = v))} />
+          </Row>
+        ) : null}
+        {expression ? (
+          <Row label="Expression">
+            <Select value={expression.expression} options={Object.values(EXPRESSIONS).map((x) => ({ value: x.id as ExpressionId, label: x.name }))} onChange={(v) => editExpr((x) => void (x.expression = v))} />
+          </Row>
+        ) : null}
+        <Row label="Starts at">
+          <Num value={clip.start} min={0} max={Math.max(0, sceneDuration - 0.1)} step={0.05} suffix="s" onChange={(v) => timing((c) => void (c.start = v))} />
+        </Row>
+        <Row label="Length">
+          <Num value={clip.duration} min={0.1} max={maxLength} step={0.05} suffix="s" onChange={(v) => timing((c) => void (c.duration = v))} />
+        </Row>
+        {anim ? (
+          <>
+            <Row label="Speed">
+              <Range value={anim.speed} min={0.25} max={3} step={0.05} onChange={(v) => editAnim((a) => void (a.speed = v))} />
+              <span className="w-10 shrink-0 text-right text-xs tabular-nums" data-testid="clip-speed">{anim.speed.toFixed(2)}x</span>
+            </Row>
+            <label className="flex items-center gap-2 text-xs">
+              <input type="checkbox" checked={anim.loop} onChange={(ev) => editAnim((a) => void (a.loop = ev.target.checked))} /> Repeat for the whole clip
+            </label>
+          </>
+        ) : null}
+        {audio ? (
+          <>
+            <Row label="Volume">
+              <Range value={audio.volume} min={0} max={2} step={0.05} onChange={(v) => editAudio((a) => void (a.volume = v))} />
+              <span className="w-10 shrink-0 text-right text-xs tabular-nums">{Math.round(audio.volume * 100)}%</span>
+            </Row>
+            <Row label="Fade in">
+              <Num value={audio.fadeIn} min={0} max={audio.duration} step={0.1} suffix="s" onChange={(v) => editAudio((a) => void (a.fadeIn = v))} />
+            </Row>
+            <Row label="Fade out">
+              <Num value={audio.fadeOut} min={0} max={audio.duration} step={0.1} suffix="s" onChange={(v) => editAudio((a) => void (a.fadeOut = v))} />
+            </Row>
+            <label className="flex items-center gap-2 text-xs">
+              <input type="checkbox" checked={audio.muted} onChange={(ev) => editAudio((a) => void (a.muted = ev.target.checked))} /> Muted
+            </label>
+          </>
+        ) : null}
+        <p className="text-[11px] text-muted-foreground">Ctrl+C / Ctrl+V copies this clip; pasted clips land at the playhead.</p>
+      </Section>
+    </div>
+  );
+}
+
+/** Name and arrange buttons. Does not depend on where the object is, so a drag does not re-render it. */
+const ObjectHeader = memo(function ObjectHeader({ obj }: { obj: SceneObject }) {
+  const e = useEditor.getState;
+  const edit = (recipe: (o: SceneObject) => void) => e().mutateObject(obj.id, recipe, live);
+  return (
       <Section title={obj.type === "character" ? "Character" : obj.type === "prop" ? "Prop" : "Text"}>
         <Row label="Name">
           <input className={inputClass} value={obj.name} maxLength={120} onChange={(ev) => edit((o) => void (o.name = ev.target.value))} />
@@ -207,6 +351,41 @@ function ObjectProperties({ obj }: { obj: SceneObject }) {
           </Tip>
         </div>
       </Section>
+  );
+}, (a, b) => a.obj.id === b.obj.id && a.obj.name === b.obj.name && a.obj.type === b.obj.type && ("flipX" in a.obj && a.obj.flipX) === ("flipX" in b.obj && b.obj.flipX));
+
+const ObjectTiming = memo(function ObjectTiming({ obj }: { obj: SceneObject }) {
+  const duration = useEditor((s) => s.project?.scenes.find((sc) => sc.id === s.activeSceneId)?.duration ?? 600);
+  const scene = { duration };
+  const edit = (recipe: (o: SceneObject) => void) => useEditor.getState().mutateObject(obj.id, recipe, live);
+  return (
+      <Section title="Timing">
+        <Row label="Appears at">
+          <Num value={obj.start} min={0} max={scene?.duration ?? 600} step={0.1} suffix="s" onChange={(v) => edit((o) => { o.start = Math.min(v, (o.end ?? scene?.duration ?? 600) - 0.1); })} />
+        </Row>
+        <Row label="Hides at">
+          <Num value={obj.end ?? scene?.duration ?? 0} min={0.1} max={scene?.duration ?? 600} step={0.1} suffix="s" disabled={obj.end === null} onChange={(v) => edit((o) => { o.end = Math.max(v, o.start + 0.1); })} />
+          <label className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
+            <input type="checkbox" checked={obj.end === null} onChange={(ev) => edit((o) => { o.end = ev.target.checked ? null : (scene?.duration ?? o.start + 1); })} /> Scene end
+          </label>
+        </Row>
+      </Section>
+  );
+}, sameFields<SceneObject>(["id", "start", "end"]));
+
+function ObjectProperties({ obj }: { obj: SceneObject }) {
+  const t = useSceneTime();
+  const e = useEditor.getState;
+  const now = objectTransformAt(obj, t);
+  const key = keyframeAt(obj, t);
+  const edit = (recipe: (o: SceneObject) => void) => e().mutateObject(obj.id, recipe, live);
+  const setProp = (prop: KeyframeProp, value: number) => edit((o) => setAnimatable(o, prop, value, activeSceneTime()));
+  const dot = (prop: KeyframeProp) =>
+    isAnimated(obj, prop) ? <Diamond className={cn("size-3 shrink-0", key?.[prop] !== undefined ? "fill-primary text-primary" : "text-primary/60")} aria-label="Animated" /> : null;
+
+  return (
+    <>
+      <ObjectHeader obj={obj} />
 
       <Section
         title="Transform"
@@ -257,25 +436,16 @@ function ObjectProperties({ obj }: { obj: SceneObject }) {
         ) : null}
       </Section>
 
-      <Section title="Timing">
-        <Row label="Appears at">
-          <Num value={obj.start} min={0} max={scene?.duration ?? 600} step={0.1} suffix="s" onChange={(v) => edit((o) => { o.start = Math.min(v, (o.end ?? scene?.duration ?? 600) - 0.1); })} />
-        </Row>
-        <Row label="Hides at">
-          <Num value={obj.end ?? scene?.duration ?? 0} min={0.1} max={scene?.duration ?? 600} step={0.1} suffix="s" disabled={obj.end === null} onChange={(v) => edit((o) => { o.end = Math.max(v, o.start + 0.1); })} />
-          <label className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
-            <input type="checkbox" checked={obj.end === null} onChange={(ev) => edit((o) => { o.end = ev.target.checked ? null : (scene?.duration ?? o.start + 1); })} /> Scene end
-          </label>
-        </Row>
-      </Section>
+      <ObjectTiming obj={obj} />
+      <MotionSection obj={obj} />
 
       {obj.type === "character" ? <CharacterProperties obj={obj} /> : null}
-      {obj.type === "text" ? <TextProperties obj={obj} scene={scene} /> : null}
+      {obj.type === "text" ? <TextProperties obj={obj} /> : null}
     </>
   );
 }
 
-function CharacterProperties({ obj }: { obj: CharacterObject }) {
+const CharacterProperties = memo(function CharacterProperties({ obj }: { obj: CharacterObject }) {
   const rig = getCharacter(obj.characterId);
   const edit = (recipe: (o: CharacterObject) => void) => useEditor.getState().mutateObject(obj.id, (o) => { if (o.type === "character") recipe(o); }, live);
   const voices = useQuery({ queryKey: ["voices"], queryFn: listVoices, staleTime: 60_000, retry: false });
@@ -302,6 +472,16 @@ function CharacterProperties({ obj }: { obj: CharacterObject }) {
           ) : null
         }
       >
+        <Row label="Outfit">
+          <select className={inputClass} value={currentOutfit(obj.customization) ?? ""} aria-label="Outfit preset" data-testid="outfit-preset" onChange={(ev) => { const preset = OUTFIT_PRESETS.find((p) => p.id === ev.target.value); if (preset) edit((o) => void Object.assign(o.customization, preset.colors)); }}>
+            <option value="">{Object.keys(obj.customization).some((k) => k !== "hairStyle" && k !== "skin" && k !== "hair") ? "Custom colours" : "Original"}</option>
+            {OUTFIT_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.name}
+              </option>
+            ))}
+          </select>
+        </Row>
         <Row label="Hairstyle">
           <Select value={obj.customization.hairStyle ?? rig.slots.hair} options={rig.hairStyles.map((h) => ({ value: h.id, label: h.name }))} onChange={(v) => edit((o) => void (o.customization.hairStyle = v))} />
         </Row>
@@ -323,6 +503,27 @@ function CharacterProperties({ obj }: { obj: CharacterObject }) {
         <Row label="Accent">
           <Swatches label="Accent" colors={CLOTHING_COLORS.slice(0, 8)} value={palette.accent} onChange={(c) => edit((o) => void (o.customization.accent = c))} />
         </Row>
+        <Button
+          variant="outline"
+          size="sm"
+          data-testid="look-everywhere"
+          onClick={() => {
+            // Every scene has its own copy of a character; this keeps one person looking the same throughout the video.
+            let changed = 0;
+            useEditor.getState().mutate((draft) => {
+              for (const scene of draft.scenes)
+                for (const o of scene.objects)
+                  if (o.type === "character" && o.characterId === obj.characterId && o.id !== obj.id) {
+                    o.customization = { ...obj.customization };
+                    changed++;
+                  }
+            }, live);
+            if (changed) toast.success(`Look applied to ${changed} other ${rig.name}${changed === 1 ? "" : "s"} in the project.`);
+            else toast.info(`There is no other ${rig.name} in the project.`);
+          }}
+        >
+          Use this look for every {rig.name}
+        </Button>
       </Section>
       <Section title="Voice">
         <Row label="Voice">
@@ -344,11 +545,13 @@ function CharacterProperties({ obj }: { obj: CharacterObject }) {
       </Section>
     </>
   );
-}
+}, sameFields<CharacterObject>(["id", "characterId", "customization", "expression", "animation", "voiceId", "voiceSpeed"]));
 
-function TextProperties({ obj, scene }: { obj: TextObject; scene: Scene | null }) {
+const TextProperties = memo(function TextProperties({ obj }: { obj: TextObject }) {
   const edit = (recipe: (o: TextObject) => void) => useEditor.getState().mutateObject(obj.id, (o) => { if (o.type === "text") recipe(o); }, live);
-  const characters = scene?.objects.filter((o) => o.type === "character") ?? [];
+  // A flat [id, name, id, name, ...] list compared by value, so moving things around the scene does not re-render this section.
+  const pairs = useEditor(useShallow((s) => (s.project?.scenes.find((sc) => sc.id === s.activeSceneId)?.objects ?? []).filter((o) => o.type === "character").flatMap((o) => [o.id, o.name])));
+  const characters = pairs.flatMap((id, i) => (i % 2 === 0 ? [{ id, name: pairs[i + 1] }] : []));
   const bubble = obj.style === "speech" || obj.style === "thought";
   return (
     <Section title="Text">
@@ -371,6 +574,14 @@ function TextProperties({ obj, scene }: { obj: TextObject; scene: Scene | null }
           <Swatches label="Text" colors={["#ffffff", "#2b2440", "#ffd166", "#7c5cff", "#e5484d", "#22b8a6"]} value={obj.color} onChange={(c) => edit((o) => void (o.color = c))} />
         </Row>
       ) : null}
+      {!bubble ? (
+        <Row label="Background">
+          <label className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
+            <input type="checkbox" checked={obj.background !== null} aria-label="Text background" onChange={(ev) => edit((o) => void (o.background = ev.target.checked ? (o.style === "subtitle" ? "#000000" : "#7c5cff") : null))} /> On
+          </label>
+          {obj.background !== null ? <Swatches label="Background" colors={["#000000", "#ffffff", "#7c5cff", "#ffd166", "#e5484d"]} value={obj.background} onChange={(c) => edit((o) => void (o.background = c))} /> : null}
+        </Row>
+      ) : null}
       <Row label="Align">
         <Select value={obj.align} options={["left", "center", "right"] as const} onChange={(v) => edit((o) => void (o.align = v))} />
       </Row>
@@ -384,7 +595,7 @@ function TextProperties({ obj, scene }: { obj: TextObject; scene: Scene | null }
       ) : null}
     </Section>
   );
-}
+}, sameFields<TextObject>(["id", "text", "style", "fontSize", "maxWidth", "color", "background", "align", "animation", "targetId"]));
 
 function SceneProperties() {
   const scene = useActiveScene();
@@ -448,6 +659,9 @@ function SceneProperties() {
           ) : null
         }
       >
+        <Row label="Move">
+          <PresetSelect placeholder="Choose a camera move…" testId="camera-preset" options={CAMERA_PRESETS} onPick={(id) => edit((s) => void applyCameraPreset(s, id, e().selectedId))} />
+        </Row>
         <Row label="Zoom">
           <Range value={cam.zoom} min={0.5} max={3} step={0.01} onChange={(v) => setCam({ zoom: v })} />
           <span className="w-10 shrink-0 text-right text-xs tabular-nums">{cam.zoom.toFixed(2)}x</span>

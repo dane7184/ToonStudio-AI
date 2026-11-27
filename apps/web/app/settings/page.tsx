@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/app-header";
+import { BackupSection } from "@/features/backup/BackupSection";
 import { Button } from "@/components/ui/button";
 import { api, API_BASE, backendAvailable } from "@/services/api";
 import { listVoices } from "@/services/audio-service";
@@ -188,6 +189,8 @@ function ServerSettings() {
           </Button>
         </div>
       </section>
+
+      <BackupSection />
 
       <form
         className="rounded-xl border bg-card p-4"

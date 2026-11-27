@@ -3,9 +3,10 @@
 A local 2D cartoon animation studio for making short storytelling videos (Reels, TikTok, Shorts).
 Everything runs on your own computer: no login, no cloud, no paid APIs.
 
-**Status: Phases 1 to 4 of 5 are complete** (animation engine, editor, local backend, audio,
-text-to-speech, lip-sync, AI story generation, the story-to-video flow and MP4 / WebM export). See
-[Roadmap](#roadmap) and [Known limitations](#known-limitations).
+**Status: all five planned phases are complete** (animation engine, editor, local backend, audio,
+text-to-speech, lip-sync, AI story generation, the story-to-video flow, MP4 / WebM export, and the
+editing, preset, backup and performance work of Phase 5). See [Roadmap](#roadmap) and
+[Known limitations](#known-limitations).
 
 ## Quick start
 
@@ -45,16 +46,77 @@ the audio features are disabled, with a notice on the dashboard.
 | `npm run dev:api` | Start the local API (FastAPI on 127.0.0.1:8000) |
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run assets` | Regenerate character rigs and re-bundle background / prop SVGs |
-| `npm test` | Front-end, engine and export unit tests (Vitest, 75 tests) |
-| `npm run test:api` | API tests (pytest, 57 tests, including a real Piper + Rhubarb run when installed) |
+| `npm test` | Front-end, engine and export unit tests (Vitest, 90 tests) |
+| `npm run test:api` | API tests (pytest, 64 tests, including a real Piper + Rhubarb run when installed) |
 | `npm run e2e` | Browser run of the editing workflow against the running app (uses installed Edge) |
 | `npm run e2e:audio` | Browser run of the audio workflow: speech, upload, fake microphone, playback |
 | `npm run e2e:story` | Browser run of prompt -> story -> voiced video, and the studio's AI panel |
+| `npm run e2e:edit` | Browser run of presets, clip inspector, copy / paste, snapping, version history, backup and restore |
+| `npm run perf` / `npm run bench` | Main-thread time per frame and per drag step in the browser / micro-benchmarks of the hot paths |
 | `npm run e2e:export` | Browser run of export: MP4 checked with ffprobe, cancel, retry, history |
 | `npm run render:setup` | Download the headless browser for export now instead of on the first export |
 | `npm run typecheck`, `npm run lint` | Static checks (the web app and the render worker) |
 
 ## What works today
+
+### Phase 5: editing, presets, backup and performance
+
+**Timeline editing**
+- **Clip inspector.** Selecting an animation, expression or audio clip on the timeline shows its
+  properties at the top of the right panel: clip or expression, start, length, speed and repeat
+  for animations; volume, fades and mute for audio.
+- **Copy, cut, paste** (Ctrl+C / X / V). Objects are pasted into the open scene, including another
+  scene than the one they came from, with new ids and timing fitted to that scene; a bubble keeps
+  its speaker only if that character is there. Clips are pasted at the playhead onto the selected
+  character. Audio clips paste inside their own project only.
+- **Snapping.** Dragged edges, bars and keyframes snap to the playhead, the scene's ends and the
+  edges and keyframes of everything else (within 8 px), with a guide line. Hold Alt, or use the
+  magnet button, to switch it off.
+- **Scene strip.** The whole video as a row of scenes above the tracks, each as wide as it is
+  long: click to open a scene, drag its right edge to change its length.
+- `,` and `.` step one frame, End jumps to the end, and shortcuts keep working after a slider or
+  checkbox was used.
+
+**Presets** (all of them write ordinary keyframes, colours and objects, so they can be adjusted
+afterwards and need nothing from the exporter)
+- **Motion**, for any object: 7 entrances (fade, slide from either side, rise, drop, pop, zoom),
+  5 exits and 5 emphasis moves (pulse, shake, hop, wiggle, float). An entrance starts when the
+  object appears, an exit ends when it hides, an emphasis plays at the playhead.
+- **Camera moves**: slow zoom in / out, pans, push in on a character, close-up, pull back to reveal.
+  They never show past the edge of the stage.
+- **Outfits**: eight colour sets for a character's clothes, and "Use this look for every ..." to
+  give the same character the same look in every scene.
+- **Scene templates** in the Add scene menu: blank, title card, dialogue, monologue, narration,
+  end card. A template reuses the cast and background of the scene it is added after.
+- **Text presets**: typed caption, chapter heading, name tag, shout, sticky note, big number; and a
+  background colour for plain text.
+
+**Backup and restore**
+- **Version history** (clock button in the studio header). The versions the server keeps while you
+  edit (at most one every five minutes, the last 20) can be listed and restored, and the current
+  state can be kept as a version on request. Restoring first keeps what you had, so a restore can
+  be undone. If a restored version uses media that has since been deleted, the editor says so.
+- **Back up everything** (Settings): one .zip with every project (document, audio, images,
+  versions) and the settings, optionally with the exported videos. **Restore** reads such a file:
+  projects that already exist are kept or replaced, as chosen; a replaced project keeps its
+  previous state in its version history. Settings from a backup pass the same validation as the
+  Settings page, so a tool path that does not exist on this computer is left out.
+- Restore only writes whitelisted file names inside project folders. A project in the archive that
+  is damaged is reported and skipped without leaving anything behind.
+- API: `GET /api/v1/projects/{id}/versions`, `POST /projects/{id}/versions/restore`,
+  `GET /maintenance/backup?exports=`, `POST /maintenance/restore`.
+
+**Performance**
+- The time per edit was in React, not in drawing: every edit re-rendered the whole studio. The
+  studio shell, the stage chrome, the timeline rows and the static parts of the properties panel
+  now only re-render when what they show changes. Measured with `npm run perf` on a six-scene
+  voiced story (development build, main-thread script time per drag step): moving a bar on the
+  timeline 21.3 ms -> 7.8 ms, dragging a character on the stage 26.1 ms -> 10.9 ms. Playback was
+  already cheap (about 4 ms of script per frame) and is unchanged.
+- The editor no longer serialises the soundtrack after every edit to see whether it changed
+  (0.46 ms per edit on a 113 KB document, growing with lip-sync data); it compares references.
+- The animation engine itself costs about 0.04 ms per frame for two characters (`npm run bench`),
+  so it was left alone.
 
 ### Phase 4: video export
 
@@ -200,6 +262,8 @@ laptop, computer, mobile phone, books, school bag, car, tree, door, window), all
 | Delete | Delete clip or object | S | Split clip / object at playhead |
 | K | Add / remove keyframe | [ and ] | Send backward / bring forward |
 | Arrows (+Shift) | Nudge | Esc | Deselect |
+| Ctrl+C / X / V | Copy / cut / paste object or clip | , and . | One frame back / forward |
+| Home / End | Start / end of the video | Alt (while dragging) | No snapping |
 
 ## Architecture
 
@@ -208,11 +272,13 @@ apps/api/                  FastAPI + SQLAlchemy + SQLite: routers, services, pro
 apps/renderer/             export worker (Node): Remotion composition, render script, FFmpeg audio mix
 apps/web/                  Next.js 16 App Router, Tailwind 4, shadcn/ui (Base UI), Zustand, TanStack Query
   app/                     routes: / (dashboard), /studio/[id], /assets, /exports, /settings
-  features/                dashboard, editor (stage, sidebars, preview), timeline, characters, audio, ai, export
+  features/                dashboard, editor (stage, sidebars, preview), timeline, characters, audio, ai, export, backup
   lib/stage/               PixiJS renderer + texture cache
   stores/                  editor document store (undo/redo), playback clock
   lib/audio/               Web Audio engine, microphone recorder
   lib/story/               story plan schema, story -> scenes builder
+  lib/presets.ts           motion, camera, outfit, scene and text presets
+  lib/timeline-edit.ts     snapping, copy / cut / paste
   services/                API client; project persistence (API-backed, with IndexedDB fallback)
 packages/animation-engine/ rig maths, clips, expressions, lip-sync mapping, scene evaluation, SVG renderer
 packages/character-assets/ rig JSON files, background / prop SVGs, asset build script
@@ -264,7 +330,7 @@ only reference asset ids that exist.
 | 2 | FastAPI + SQLite backend, filesystem storage under `data/`, audio upload and microphone recording, Piper TTS, Rhubarb lip-sync, audio tracks | Done |
 | 3 | Ollama story generation with strict validation, retries and a deterministic fallback; story-to-video flow | Done |
 | 4 | Remotion + FFmpeg export (MP4 / WebM), render jobs, progress, cancel / retry, export history | Done |
-| 5 | Advanced customisation and timeline editing, backup / restore, more presets, performance work | Next |
+| 5 | Advanced customisation and timeline editing, backup / restore, more presets, performance work | Done |
 
 ## Known limitations
 
@@ -286,6 +352,17 @@ only reference asset ids that exist.
 - **Stories are simple.** At most three characters on stage, one of each kind, standing and
   speaking in turn; no props, no walking between places, English only. Template stories share
   one story arc and a small set of lines.
+- **Performance was measured on the development build and with software WebGL** in a headless
+  browser. The numbers compare before and after; they are not what a production build on a real
+  GPU would show, and frame rate on the GTX 1650 Ti was not measured.
+- **Copy and paste stays inside the editor.** The clipboard is not the system clipboard, is
+  emptied when the page reloads, and takes one object or one clip at a time. There is no
+  multi-selection.
+- **Motion presets replace nothing.** Applying a second entrance adds its keyframes to the first
+  one's; use "Clear keyframes" to start again. A scene template's texts are placeholders.
+- **A backup is taken while the app runs**, project by project; a project being saved at that
+  instant could be captured between two saves. Version history is per project and is not kept for
+  projects stored in the browser (server offline).
 - **Voices of an undone AI insert stay on disk.** Nothing in the editor removes them yet; the
   API route `POST /api/v1/projects/{id}/assets/cleanup` does.
 - **English speech only.** The two installed voices are English, and Rhubarb's recogniser is
