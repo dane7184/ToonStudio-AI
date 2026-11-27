@@ -18,7 +18,7 @@ export interface CharacterSpec {
   arm: { upper: number; lower: number; w: number; hand: number };
   leg: { upper: number; lower: number; w: number; gap: number; foot: number };
   outfit: {
-    top: "tee" | "blouse" | "shirtTie" | "sailor" | "cardigan" | "suit" | "plastron";
+    top: "tee" | "blouse" | "shirtTie" | "sailor" | "cardigan" | "suit" | "plastron" | "belly";
     sleeves: "short" | "long" | "none";
     bottom: "pants" | "shorts" | "skirt";
     skirtLength?: number;
@@ -36,8 +36,10 @@ export interface CharacterSpec {
   palette: RigPalette;
 }
 
-export type Species = "rabbit" | "dog" | "cat" | "turtle";
-type AnimalStyleId = "upright" | "lop" | "bent" | "floppy" | "perky" | "patch" | "pointed" | "tufted" | "striped" | "plain" | "cap" | "bow";
+export type Species = "rabbit" | "dog" | "cat" | "turtle" | "lion" | "elephant" | "monkey" | "bird";
+type AnimalStyleId =
+  | "upright" | "lop" | "bent" | "floppy" | "perky" | "patch" | "pointed" | "tufted" | "striped" | "plain" | "cap" | "bow"
+  | "mane" | "cub" | "crown" | "big" | "small" | "flower" | "round" | "tufty" | "crest" | "smooth";
 
 export type HairStyleId = "short" | "swoop" | "spiky" | "bowl" | "long" | "bob" | "ponytail" | "pigtails" | "bun" | AnimalStyleId;
 const HAIR_NAMES: Record<HairStyleId, string> = {
@@ -53,6 +55,16 @@ const HAIR_NAMES: Record<HairStyleId, string> = {
   plain: "Plain",
   cap: "Cap",
   bow: "Bow",
+  mane: "Full mane",
+  cub: "No mane",
+  crown: "Crown",
+  big: "Big ears",
+  small: "Small ears",
+  flower: "Flower",
+  round: "Round ears",
+  tufty: "Head tuft",
+  crest: "Feather crest",
+  smooth: "Smooth",
   short: "Short",
   swoop: "Side swoop",
   spiky: "Spiky",
@@ -164,23 +176,84 @@ function animalStyleArt(species: Species, style: HairStyleId, hw: number, h: num
     }
     return { front: tuft, back: ears };
   }
-  // Turtle: no ears, so the styles are headwear.
-  const spots = [[-18, -0.86], [4, -0.92], [22, -0.82], [-4, -0.78]].map(([x, k]) => s`<ellipse cx="${x}" cy="${k * h}" rx="7" ry="4.5" fill="{{skin-dark}}"/>`).join("");
-  if (style === "cap") {
-    const cap =
-      s`<path d="M ${-hw - 2} ${-0.66 * h} C ${-hw - 4} ${-1.12 * h} ${hw + 4} ${-1.12 * h} ${hw + 2} ${-0.66 * h} Z" fill="{{accent}}" ${S3}/>` +
-      s`<path d="M ${-hw * 0.2} ${-0.66 * h} L ${hw + 30} ${-0.66 * h} Q ${hw + 36} ${-0.6 * h} ${hw + 26} ${-0.56 * h} L ${-hw * 0.2} ${-0.58 * h} Z" fill="{{accent-dark}}" ${S3}/>` +
-      s`<circle cx="0" cy="${-1.0 * h}" r="5" fill="{{accent-dark}}" ${S25}/>`;
-    return { front: cap };
-  }
-  if (style === "bow") {
+  const capArt =
+    s`<path d="M ${-hw - 2} ${-0.66 * h} C ${-hw - 4} ${-1.12 * h} ${hw + 4} ${-1.12 * h} ${hw + 2} ${-0.66 * h} Z" fill="{{accent}}" ${S3}/>` +
+    s`<path d="M ${-hw * 0.2} ${-0.66 * h} L ${hw + 30} ${-0.66 * h} Q ${hw + 36} ${-0.6 * h} ${hw + 26} ${-0.56 * h} L ${-hw * 0.2} ${-0.58 * h} Z" fill="{{accent-dark}}" ${S3}/>` +
+    s`<circle cx="0" cy="${-1.0 * h}" r="5" fill="{{accent-dark}}" ${S25}/>`;
+  const bowArt = (() => {
     const y = -0.96 * h;
     const x = hw * 0.5;
-    const bow =
+    return (
       s`<path d="M ${x} ${y} L ${x - 22} ${y - 14} L ${x - 22} ${y + 12} Z" fill="{{accent}}" ${S25}/><path d="M ${x} ${y} L ${x + 22} ${y - 14} L ${x + 22} ${y + 12} Z" fill="{{accent}}" ${S25}/>` +
-      s`<circle cx="${x}" cy="${y}" r="6.5" fill="{{accent-dark}}" ${S25}/>`;
-    return { front: bow, mark: spots };
+      s`<circle cx="${x}" cy="${y}" r="6.5" fill="{{accent-dark}}" ${S25}/>`
+    );
+  })();
+  const roundEar = (side: -1 | 1, cx: number, cy: number, r: number, innerFill: string) =>
+    s`<circle cx="${side * cx}" cy="${cy}" r="${r}" ${fur}/><circle cx="${side * cx}" cy="${cy}" r="${r * 0.55}" fill="${innerFill}"/>`;
+
+  if (species === "lion") {
+    const ears = roundEar(-1, hw * 0.72, -0.93 * h, 15, "{{skin-dark}}") + roundEar(1, hw * 0.72, -0.93 * h, 15, "{{skin-dark}}");
+    if (style === "cub") return { front: tuft, back: ears };
+    // The mane: a ring of rounded locks behind the head.
+    const cy = -0.5 * h;
+    const locks = 14;
+    const outer = hw + 30;
+    const innerR = hw + 13;
+    let d = "";
+    for (let i = 0; i < locks; i++) {
+      const a0 = (i / locks) * Math.PI * 2 - Math.PI / 2;
+      const a1 = ((i + 0.5) / locks) * Math.PI * 2 - Math.PI / 2;
+      const a2 = ((i + 1) / locks) * Math.PI * 2 - Math.PI / 2;
+      const pt = (a: number, r: number, ky = 1) => s`${Math.cos(a) * r} ${cy + Math.sin(a) * r * ky}`;
+      d += (i === 0 ? `M ${pt(a0, innerR)}` : "") + ` Q ${pt(a1, outer + 9, 1.04)} ${pt(a2, innerR)}`;
+    }
+    const mane = `<path d="${d} Z" fill="{{hair}}" ${S3}/>` + s`<circle cx="0" cy="${cy}" r="${hw + 6}" fill="{{hair-dark}}"/>`;
+    if (style === "crown") {
+      const y = -0.98 * h;
+      const crown = s`<path d="M -24 ${y + 4} L -27 ${y - 22} L -13 ${y - 9} L 0 ${y - 27} L 13 ${y - 9} L 27 ${y - 22} L 24 ${y + 4} Z" fill="{{accent}}" ${S3}/><circle cx="0" cy="${y - 5}" r="3.6" fill="${WHITE}" ${OL} stroke-width="1.6"/>`;
+      return { front: crown, back: mane + ears };
+    }
+    return { front: tuft, back: mane + ears };
   }
+  if (species === "elephant") {
+    const flap = (side: -1 | 1, rx: number, ry: number) =>
+      s`<ellipse cx="${side * (hw + rx * 0.42)}" cy="${-0.5 * h}" rx="${rx}" ry="${ry}" ${fur}/><ellipse cx="${side * (hw + rx * 0.5)}" cy="${-0.5 * h}" rx="${rx * 0.62}" ry="${ry * 0.72}" ${inner}/>`;
+    if (style === "small") return { front: tuft, back: flap(-1, 25, 0.3 * h) + flap(1, 25, 0.3 * h) };
+    const big = flap(-1, 38, 0.44 * h) + flap(1, 38, 0.44 * h);
+    if (style === "flower") {
+      const cx = -hw * 0.5;
+      const cy = -0.95 * h;
+      let flower = "";
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        flower += s`<circle cx="${cx + Math.cos(a) * 10}" cy="${cy + Math.sin(a) * 10}" r="8" fill="{{accent}}" ${S25}/>`;
+      }
+      return { front: flower + s`<circle cx="${cx}" cy="${cy}" r="6" fill="#ffd166" ${S25}/>`, back: big };
+    }
+    return { front: tuft, back: big };
+  }
+  if (species === "monkey") {
+    const ears = roundEar(-1, hw + 3, -0.46 * h, 18, "{{hair}}") + roundEar(1, hw + 3, -0.46 * h, 18, "{{hair}}");
+    if (style === "cap") return { front: capArt, back: ears };
+    if (style === "tufty") {
+      const top = s`<path d="M -20 ${-0.94 * h} L -13 ${-1.16 * h} L -5 ${-1.0 * h} L 1 ${-1.24 * h} L 8 ${-1.0 * h} L 16 ${-1.14 * h} L 20 ${-0.94 * h} Z" fill="{{skin-dark}}" ${S3}/>`;
+      return { front: top, back: ears };
+    }
+    return { front: tuft, back: ears };
+  }
+  if (species === "bird") {
+    if (style === "bow") return { front: bowArt };
+    if (style === "crest") {
+      const feather = (x: number, lean: number, len: number) =>
+        s`<path d="M ${x - 7} ${-0.95 * h} Q ${x + lean - 9} ${-0.95 * h - len * 0.6} ${x + lean} ${-0.95 * h - len} Q ${x + lean + 9} ${-0.95 * h - len * 0.5} ${x + 7} ${-0.95 * h} Z" fill="{{hair}}" ${S3}/>`;
+      return { front: feather(-13, -9, 26) + feather(13, 9, 26) + feather(0, 0, 36) };
+    }
+    return { front: s`<path d="M -6 ${-0.985 * h} q 3 -10 6 0 q 3 -10 6 0" fill="none" stroke="{{hair}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` };
+  }
+  // Turtle: no ears, so the styles are headwear.
+  const spots = [[-18, -0.86], [4, -0.92], [22, -0.82], [-4, -0.78]].map(([x, k]) => s`<ellipse cx="${x}" cy="${k * h}" rx="7" ry="4.5" fill="{{skin-dark}}"/>`).join("");
+  if (style === "cap") return { front: capArt };
+  if (style === "bow") return { front: bowArt, mark: spots };
   return { front: "", mark: spots };
 }
 
@@ -314,6 +387,29 @@ function eyesArt(variant: string, ex: number, ey: number, lashes: boolean): stri
   return one(-ex, -1) + one(ex, 1);
 }
 
+/** An elephant's mouth is beside its trunk, not under it, so that speech stays visible. */
+const ELEPHANT_MOUTH_X = -19;
+
+/** How far the beak opens for each mouth variant (0 = shut, 1 = wide). */
+const BEAK_OPEN: Record<string, number> = { A: 0, B: 0.12, C: 0.5, D: 1, E: 0.55, F: 0.3, G: 0.2, H: 0.6, smile: 0, grin: 0.3, frown: 0, flat: 0, oh: 0.7, laugh: 1, cry: 0.75 };
+
+/**
+ * A bird has a beak where the others have a mouth: an upper half that stays
+ * put and a lower half that drops, so speech and expressions open and shut it.
+ */
+function beakArt(variant: string, my: number): string {
+  const open = (BEAK_OPEN[variant] ?? 0) * 9;
+  const hinge = my - 1;
+  const lowerY = hinge + open;
+  const smile = variant === "smile" || variant === "grin" || variant === "laugh" ? -2 : variant === "frown" || variant === "cry" ? 2.5 : 0;
+  let out = "";
+  if (open > 0.5) out += s`<ellipse cx="0" cy="${hinge + open / 2}" rx="9.5" ry="${open / 2 + 2}" fill="${MOUTH_DARK}"/>`;
+  if (open > 5) out += s`<ellipse cx="0" cy="${lowerY - 0.5}" rx="5" ry="2.6" fill="${TONGUE}"/>`;
+  out += s`<path d="M -10.5 ${lowerY + smile} Q 0 ${lowerY + 8.5} 10.5 ${lowerY + smile} Q 0 ${lowerY + 2.5} -10.5 ${lowerY + smile} Z" fill="{{accent-dark}}" ${S25}/>`;
+  out += s`<path d="M -13 ${hinge + smile} Q 0 ${hinge - 14} 13 ${hinge + smile} Q 0 ${hinge + 4.5} -13 ${hinge + smile} Z" fill="{{accent}}" ${S25}/>`;
+  return out;
+}
+
 function mouthArt(variant: string, my: number): string {
   const line = (d: string, w = 3) => `<path d="${d}" fill="none" ${OL} stroke-width="${w}"/>`;
   const open = (rx: number, ry: number, teeth: boolean, tongue: "low" | "high" | "none"): string => {
@@ -404,6 +500,13 @@ function torsoArt(spec: CharacterSpec): string {
       for (let i = 0; i < 3; i++) out += s`<circle cx="${14 - i * 1.2}" cy="${top + h * (0.45 + i * 0.18)}" r="3" fill="{{accent}}" ${OL} stroke-width="1.6"/>`;
       out += s`<path d="M ${-sh * 0.7} ${top + h * 0.7} l ${sh * 0.36} 0 l 0 ${h * 0.16} l ${-sh * 0.36} 0 Z" fill="{{top-dark}}" ${OL} stroke-width="2"/>`;
       break;
+    case "belly": {
+      // A feathered front: a lighter belly with a few feather marks.
+      out += s`<ellipse cx="0" cy="${top + h * 0.56}" rx="${wa * 0.78}" ry="${h * 0.42}" fill="{{top-light}}"/>`;
+      for (const [x, k] of [[-9, 0.38], [9, 0.38], [0, 0.52], [-9, 0.66], [9, 0.66]])
+        out += s`<path d="M ${x - 5} ${top + h * k} q 5 6 10 0" fill="none" stroke="{{top-dark}}" stroke-width="2.4" stroke-linecap="round"/>`;
+      break;
+    }
     case "plastron": {
       // A turtle's belly plate: the whole front in the "top" colour, divided into plates.
       const line = (d: string) => `<path d="${d}" fill="none" stroke="{{top-dark}}" stroke-width="2.8" stroke-linecap="round"/>`;
@@ -546,13 +649,29 @@ function animalHeadArt(spec: CharacterSpec, species: Species): string {
     out += s`<circle cx="-4.5" cy="${my - 17}" r="1.9" fill="{{skin-dark}}"/><circle cx="4.5" cy="${my - 17}" r="1.9" fill="{{skin-dark}}"/>`;
     return out;
   }
-  const muzzleRx = species === "dog" ? 29 : 25;
+  if (species === "bird") return out; // the beak is the mouth
+  if (species === "elephant") {
+    // The trunk hangs straight down between the eyes and curls at the tip; the mouth sits beside it (see ELEPHANT_MOUTH_X).
+    const d = s`M 5 ${my - 27} C 5 ${my - 12} 7 ${my - 2} 8 ${my + 6} C 9 ${my + 16} 20 ${my + 21} 29 ${my + 15} C 34 ${my + 11} 32 ${my + 4} 27 ${my + 5}`;
+    out += `<path d="${d}" fill="none" stroke="{{outline}}" stroke-width="20" stroke-linecap="round"/><path d="${d}" fill="none" stroke="{{skin}}" stroke-width="14" stroke-linecap="round"/>`;
+    for (const y of [-14, -5, 4]) out += s`<path d="M 1 ${my + y} q 6 2.5 12 0" fill="none" stroke="{{skin-dark}}" stroke-width="2.2" stroke-linecap="round"/>`;
+    return out;
+  }
+  if (species === "monkey") {
+    // A pale face: around each eye and down over the muzzle.
+    const ex = hw * 0.43;
+    const ey = -0.47 * h;
+    out += s`<ellipse cx="${-ex}" cy="${ey + 1}" rx="21" ry="22" fill="{{hair}}"/><ellipse cx="${ex}" cy="${ey + 1}" rx="21" ry="22" fill="{{hair}}"/><ellipse cx="0" cy="${my - 3}" rx="32" ry="22" fill="{{hair}}"/>`;
+    out += s`<ellipse cx="-4" cy="${my - 17}" rx="1.9" ry="2.6" fill="{{skin-dark}}"/><ellipse cx="4" cy="${my - 17}" rx="1.9" ry="2.6" fill="{{skin-dark}}"/>`;
+    return out;
+  }
+  const muzzleRx = species === "dog" ? 29 : species === "lion" ? 28 : 25;
   out += s`<ellipse cx="0" cy="${my - 3}" rx="${muzzleRx}" ry="20" fill="{{skin-light}}"/>`;
   if (species === "dog") {
     out += s`<ellipse cx="0" cy="${my - 18}" rx="9.5" ry="7" fill="{{outline}}"/><ellipse cx="-3" cy="${my - 20.5}" rx="3" ry="1.8" fill="${WHITE}" opacity="0.7"/>`;
   } else {
-    const k = species === "cat" ? 1 : 0.85;
-    out += s`<path d="M ${-7 * k} ${my - 22} Q 0 ${my - 24} ${7 * k} ${my - 22} Q ${5 * k} ${my - 15} 0 ${my - 14} Q ${-5 * k} ${my - 15} ${-7 * k} ${my - 22} Z" fill="${NOSE_PINK}" ${OL} stroke-width="2"/>`;
+    const k = species === "cat" ? 1 : species === "lion" ? 1.25 : 0.85;
+    out += s`<path d="M ${-7 * k} ${my - 22} Q 0 ${my - 24} ${7 * k} ${my - 22} Q ${5 * k} ${my - 15} 0 ${my - 14} Q ${-5 * k} ${my - 15} ${-7 * k} ${my - 22} Z" fill="${species === "lion" ? "#8a4b3a" : NOSE_PINK}" ${OL} stroke-width="2"/>`;
     for (const sd of [-1, 1])
       for (const dy of [-7, 1])
         out += s`<path d="M ${sd * (muzzleRx - 4)} ${my - 6 + dy * 0.4} L ${sd * (hw + 9)} ${my - 8 + dy}" fill="none" ${OL} stroke-width="1.7"/>`;
@@ -573,6 +692,16 @@ function tailArt(species: Species): { body: string; box: Box } {
       return { body: stroke("M 0 0 C 30 8 46 -14 34 -40 C 30 -52 40 -62 48 -58", 11) + stroke("M 40.5 -60.5 C 43 -61.5 46 -60 48 -58", 11, "{{hair}}"), box: [-12, -74, 62, 20] };
     case "turtle":
       return { body: s`<path d="M -2 -8 Q 20 -4 30 10 Q 12 10 -2 6 Z" fill="{{skin}}" ${S3}/>`, box: [-8, -14, 36, 16] };
+    case "lion":
+      return { body: stroke("M 0 0 C 26 6 42 -8 36 -34", 8) + s`<ellipse cx="36" cy="-42" rx="9" ry="12" fill="{{hair}}" ${S3}/>`, box: [-10, -60, 54, 16] };
+    case "elephant":
+      return { body: stroke("M 0 0 C 16 2 24 10 22 26", 6) + s`<path d="M 16 24 L 28 24 L 22 38 Z" fill="{{skin-dark}}" ${S25}/>`, box: [-10, -10, 36, 44] };
+    case "monkey":
+      return { body: stroke("M 0 0 C 34 10 52 -10 44 -34 C 40 -48 24 -48 24 -36 C 24 -28 34 -27 35 -34", 8), box: [-10, -56, 62, 20] };
+    case "bird": {
+      const feather = (angle: number) => s`<ellipse cx="22" cy="0" rx="20" ry="7.5" fill="{{hair}}" ${S3} transform="rotate(${angle} 0 0)"/>`;
+      return { body: feather(-32) + feather(-8) + feather(16), box: [-8, -34, 50, 26] };
+    }
   }
 }
 
@@ -638,14 +767,16 @@ export function buildCharacter(spec: CharacterSpec): CharacterRig {
   if (spec.species) bones.push({ id: "tail", parent: "hips", x: torso.waist * 0.55, y: -hips.h * 0.3 });
 
   const parts: RigPart[] = [];
+  // A bird's bare legs are the colour of its feet, not of its feathers.
+  const legSkin = (art: string) => (spec.species === "bird" ? art.replaceAll("{{skin}}", "{{shoes}}") : art);
   const ar = arm.w / 2 + 3;
   const lr = leg.w / 2 + 4;
   const hip = hipsArt(spec);
 
   for (const [sideName, side] of [["L", -1], ["R", 1]] as const) {
     const zOff = side === -1 ? 0 : 0.1;
-    parts.push(part(`legUpper${sideName}`, `legUpper${sideName}`, 10 + zOff, [-lr, -9, lr, leg.upper + leg.w * 0.4 + 4], legUpperArt(spec)));
-    parts.push(part(`legLower${sideName}`, `legLower${sideName}`, 11 + zOff, [-lr, -leg.w * 0.35 - 3, lr, leg.lower + 7], legLowerArt(spec)));
+    parts.push(part(`legUpper${sideName}`, `legUpper${sideName}`, 10 + zOff, [-lr, -9, lr, leg.upper + leg.w * 0.4 + 4], legSkin(legUpperArt(spec))));
+    parts.push(part(`legLower${sideName}`, `legLower${sideName}`, 11 + zOff, [-lr, -leg.w * 0.35 - 3, lr, leg.lower + 7], legSkin(legLowerArt(spec))));
     const foot = footArt(spec, side);
     parts.push(part(`foot${sideName}`, `foot${sideName}`, 12 + zOff, foot.box, foot.body));
     parts.push(part(`armUpper${sideName}`, `armUpper${sideName}`, 50 + zOff, [-ar, -ar, ar, arm.upper + ar + 2], armUpperArt(spec)));
@@ -687,12 +818,13 @@ export function buildCharacter(spec: CharacterSpec): CharacterRig {
       s`<rect x="${-neck.w / 2}" y="${-neck.len - 14}" width="${neck.w}" height="${neck.len + 24}" rx="5" fill="{{skin-dark}}" ${S3}/>`,
     ),
   );
-  parts.push(part("head", "head", 40, [-hw - 14, -h * 0.95, hw + 14, 8], headArt(spec)));
+  parts.push(part("head", "head", 40, [-hw - 14, -h * 0.95, hw + 14, spec.species === "elephant" ? 22 : 8], headArt(spec)));
 
   for (const v of ["open", "closed", "happy", "sad", "wide"])
     parts.push(part(`eyes-${v}`, "head", 42, [-ex - 20, ey - 18, ex + 20, ey + 18], eyesArt(v, ex, ey, !!spec.face.lashes), "eyes", v));
   for (const v of ["A", "B", "C", "D", "E", "F", "G", "H", "smile", "grin", "frown", "flat", "oh", "laugh", "cry"])
-    parts.push(part(`mouth-${v}`, "head", 43, [-18, my - 15, 18, my + 17], mouthArt(v, my), "mouth", v));
+    if (spec.species === "elephant") parts.push(part(`mouth-${v}`, "head", 43, [-18 + ELEPHANT_MOUTH_X, my - 13, 18 + ELEPHANT_MOUTH_X, my + 19], `<g transform="translate(${ELEPHANT_MOUTH_X} 2) scale(0.9)">${mouthArt(v, my / 0.9)}</g>`, "mouth", v));
+    else parts.push(part(`mouth-${v}`, "head", 43, [-18, my - 15, 18, my + 17], spec.species === "bird" ? beakArt(v, my) : mouthArt(v, my), "mouth", v));
 
   const tear = (cx: number) =>
     s`<path d="M ${cx} ${ey + 13} q -6 11 0 15 q 6 -4 0 -15 Z" fill="#8fd3ff" stroke="#3d8bd9" stroke-width="1.8" stroke-linejoin="round"/><path d="M ${cx + 1} ${ey + 31} q -4 8 0 11 q 4 -3 0 -11 Z" fill="#8fd3ff" stroke="#3d8bd9" stroke-width="1.6" stroke-linejoin="round"/>`;
@@ -728,7 +860,7 @@ export function buildCharacter(spec: CharacterSpec): CharacterRig {
     palette: spec.palette,
     slots: { hair: spec.hairStyles[0], eyes: "open", mouth: "smile", faceFx: "none" },
     hairStyles: spec.hairStyles.map((id) => ({ id, name: HAIR_NAMES[id] })),
-    ...(spec.species ? { hairLabel: spec.species === "turtle" ? "Headwear" : "Ears", headroom } : {}),
+    ...(spec.species ? { hairLabel: HEAD_LABELS[spec.species], headroom } : {}),
     voice: spec.voice,
     bones,
     parts,
@@ -761,6 +893,9 @@ const CHILD = {
   arm: { upper: 50, lower: 46, w: 20, hand: 11.5 },
   leg: { upper: 56, lower: 54, w: 25, gap: 15.5, foot: 15 },
 };
+
+/** What the "hair" slot holds for each species. */
+const HEAD_LABELS: Record<Species, string> = { rabbit: "Ears", dog: "Ears", cat: "Ears", turtle: "Headwear", lion: "Mane", elephant: "Ears", monkey: "Head", bird: "Head feathers" };
 
 /** Animals are child-sized, with a slightly larger head. */
 const ANIMAL = {
@@ -887,5 +1022,54 @@ export const CHARACTER_SPECS: CharacterSpec[] = [
     face: {},
     hairStyles: ["plain", "cap", "bow"],
     palette: { skin: "#8fcf6a", hair: "#3f8f5b", top: "#f2dd9a", bottom: "#3d8bfd", shoes: "#a9dd86", accent: "#e5484d" },
+  },
+  {
+    id: "lion",
+    name: "Lion",
+    description: "Proud golden lion with a mane, in a suit and tie.",
+    voice: "male",
+    ...ANIMAL,
+    species: "lion",
+    outfit: { top: "suit", sleeves: "long", bottom: "pants" },
+    face: {},
+    hairStyles: ["mane", "cub", "crown"],
+    palette: { skin: "#f2c260", hair: "#b5662b", top: "#3b4a7a", bottom: "#2e3350", shoes: "#f6d98f", accent: "#e5484d" },
+  },
+  {
+    id: "elephant",
+    name: "Elephant",
+    description: "Gentle grey elephant with big ears and a trunk, in a blouse and shorts.",
+    voice: "male",
+    ...ANIMAL,
+    torso: { h: 84, shoulder: 40, waist: 35 },
+    species: "elephant",
+    outfit: { top: "blouse", sleeves: "short", bottom: "shorts" },
+    face: { blush: true },
+    hairStyles: ["big", "small", "flower"],
+    palette: { skin: "#a9b4c6", hair: "#f3b6c4", top: "#22b8a6", bottom: "#f5b93a", shoes: "#c3ccda", accent: "#e667a8" },
+  },
+  {
+    id: "monkey",
+    name: "Monkey",
+    description: "Playful brown monkey with a long tail, in a striped tee and shorts.",
+    voice: "child",
+    ...ANIMAL,
+    species: "monkey",
+    outfit: { top: "tee", sleeves: "short", bottom: "shorts" },
+    face: {},
+    hairStyles: ["round", "tufty", "cap"],
+    palette: { skin: "#a8744f", hair: "#f1cfa5", top: "#f5b93a", bottom: "#4caf50", shoes: "#f1cfa5", accent: "#e5484d" },
+  },
+  {
+    id: "bird",
+    name: "Bird",
+    description: "Chirpy blue bird with a beak and wings.",
+    voice: "female",
+    ...ANIMAL,
+    species: "bird",
+    outfit: { top: "belly", sleeves: "none", bottom: "shorts" },
+    face: { blush: true },
+    hairStyles: ["crest", "smooth", "bow"],
+    palette: { skin: "#4aa8f0", hair: "#2f6fd0", top: "#4aa8f0", bottom: "#2f6fd0", shoes: "#f5a13a", accent: "#f5a13a" },
   },
 ];

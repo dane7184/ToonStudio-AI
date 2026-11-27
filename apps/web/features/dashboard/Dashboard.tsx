@@ -374,7 +374,7 @@ export function Dashboard() {
             <DialogTitle>Animate from audio</DialogTitle>
             <DialogDescription>Pick who speaks. In the studio you can record, upload or type the speech, and the mouth is animated to it.</DialogDescription>
           </DialogHeader>
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-7 gap-1.5">
             {CHARACTERS.map((rig) => (
               <button
                 key={rig.id}

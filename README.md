@@ -46,7 +46,7 @@ the audio features are disabled, with a notice on the dashboard.
 | `npm run dev:api` | Start the local API (FastAPI on 127.0.0.1:8000) |
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run assets` | Regenerate character rigs and re-bundle background / prop SVGs |
-| `npm test` | Front-end, engine and export unit tests (Vitest, 91 tests) |
+| `npm test` | Front-end, engine and export unit tests (Vitest, 92 tests) |
 | `npm run test:api` | API tests (pytest, 64 tests, including a real Piper + Rhubarb run when installed) |
 | `npm run e2e` | Browser run of the editing workflow against the running app (uses installed Edge) |
 | `npm run e2e:audio` | Browser run of the audio workflow: speech, upload, fake microphone, playback |
@@ -238,13 +238,15 @@ one-click sample story.
   collapsible and resizable panels, dark and light theme.
 
 **Animation engine** (`packages/animation-engine`, pure TypeScript, no DOM)
-- JSON rig format with bone hierarchy, joint pivots and layer ordering. Ten original characters,
-  each 42-47 SVG layers: six people (young man, young woman, schoolboy, schoolgirl, teacher, office
-  worker) and four animals (rabbit, dog, cat, turtle). The animals are upright cartoon characters
-  on the same skeleton, so every clip, expression and mouth shape works on them; each has its own
-  ears, muzzle and tail (the tail sways through an extra `tail` bone), three ear or headwear
-  styles in place of hairstyles, and the turtle carries a shell. Their fur, markings and clothes
-  use the same colour controls as the people.
+- JSON rig format with bone hierarchy, joint pivots and layer ordering. Fourteen original
+  characters, each 42-47 SVG layers: six people (young man, young woman, schoolboy, schoolgirl,
+  teacher, office worker) and eight animals (rabbit, dog, cat, turtle, lion, elephant, monkey,
+  bird). The animals are upright cartoon characters on the same skeleton, so every clip,
+  expression and mouth shape works on them. Each has its own head, ears and tail (the tail sways
+  through an extra `tail` bone) and three head styles in place of hairstyles: ears, a mane, a
+  feather crest or headwear. The turtle carries a shell, the elephant's mouth sits beside its
+  trunk so speech stays visible, and the bird speaks with a beak that opens and shuts. Their fur,
+  markings and clothes use the same colour controls as the people.
 - 17 keyframed clips: idle, walking, running, talking, sitting, standing, jumping, waving, thinking,
   crying, laughing, dancing, pointing, clapping, sleeping, surprised, angry.
 - Automatic blinking, breathing, head sway, cross-fades between clips, clip speed and looping,
@@ -387,7 +389,8 @@ only reference asset ids that exist.
 - **The animals stand and move like people.** They share the human skeleton and clips, so they
   walk upright; there are no four-legged poses, and ears do not move on their own. Their voices
   are the same Piper voices as everyone else's. Story templates cast an animal when the idea names
-  one (rabbit / bunny, dog / puppy, cat / kitten, turtle / tortoise).
+  one (rabbit / bunny, dog / puppy, cat / kitten, turtle / tortoise, lion, elephant, monkey, bird).
+  The bird has wings for arms and does not fly.
 - Characters are drawn front-facing only. Walking and running are in-place cycles; move a
   character across the stage with position keyframes. There is no lying-down pose (rotate a
   sleeping character instead).

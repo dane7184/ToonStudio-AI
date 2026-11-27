@@ -59,8 +59,8 @@ describe("matrix math", () => {
 });
 
 describe("character rig transformations", () => {
-  it("ships ten valid rigs with all required layers", () => {
-    expect(CHARACTERS.map((c) => c.id).sort()).toEqual(["cat", "dog", "office-worker", "rabbit", "schoolboy", "schoolgirl", "teacher", "turtle", "young-man", "young-woman"]);
+  it("ships fourteen valid rigs with all required layers", () => {
+    expect(CHARACTERS.map((c) => c.id).sort()).toEqual(["bird", "cat", "dog", "elephant", "lion", "monkey", "office-worker", "rabbit", "schoolboy", "schoolgirl", "teacher", "turtle", "young-man", "young-woman"]);
     for (const c of CHARACTERS) {
       expect(validateRig(c)).toEqual([]);
       const bones = new Set(c.bones.map((b) => b.id));
@@ -76,12 +76,13 @@ describe("character rig transformations", () => {
   });
 
   it("animal rigs run every clip and expression, and wag their tails", () => {
-    const animals = ["rabbit", "dog", "cat", "turtle"].map((id) => getCharacter(id)!);
+    const animals = ["rabbit", "dog", "cat", "turtle", "lion", "elephant", "monkey", "bird"].map((id) => getCharacter(id)!);
+    const labels: Record<string, string> = { turtle: "Headwear", lion: "Mane", monkey: "Head", bird: "Head feathers" };
     const base = { segments: [], baseExpression: "neutral", expressionSegments: [], viseme: null, seed: 3 };
     for (const animal of animals) {
       expect(animal.bones.some((b) => b.id === "tail")).toBe(true);
       expect(animal.parts.some((p) => p.id === "tail" && p.bone === "tail")).toBe(true);
-      expect(animal.hairLabel).toBe(animal.id === "turtle" ? "Headwear" : "Ears");
+      expect(animal.hairLabel).toBe(labels[animal.id] ?? "Ears");
       // Every style of the "hair" slot (ears / headwear) has art, and every clip gives finite matrices.
       for (const style of animal.hairStyles) expect(animal.parts.some((p) => p.slot === "hair" && p.variant === style.id)).toBe(true);
       for (const clip of Object.keys(CLIPS)) {
@@ -109,6 +110,23 @@ describe("character rig transformations", () => {
     expect(viewBox[1]).toBe(-(rabbit.height + rabbit.headroom! + 10));
     expect(viewBox[3]).toBe(rabbit.height + rabbit.headroom! + 20);
     expect(getCharacter("teacher")!.headroom).toBeUndefined();
+  });
+
+  it("the bird speaks with its beak and the elephant's mouth is beside its trunk", () => {
+    const mouth = (id: string, variant: string) => getCharacter(id)!.parts.find((p) => p.slot === "mouth" && p.variant === variant)!;
+    // Beak: drawn in the accent colour, with a dark opening only when the mouth shape is open.
+    expect(mouth("bird", "A").svg).toContain("{{accent}}");
+    expect(mouth("bird", "A").svg).not.toContain("<ellipse");
+    expect(mouth("bird", "D").svg).toContain("<ellipse");
+    expect(mouth("bird", "D").svg).not.toBe(mouth("bird", "C").svg);
+    expect(mouth("cat", "A").svg).not.toContain("{{accent}}");
+    // Elephant: the mouth image sits left of the head's centre line; everyone else's is centred on it.
+    const centre = (id: string) => {
+      const p = mouth(id, "smile");
+      return p.width / 2 - p.pivotX;
+    };
+    expect(centre("elephant")).toBeLessThan(-12);
+    for (const id of ["lion", "monkey", "bird", "teacher"]) expect(centre(id)).toBe(0);
   });
 
   it("propagates parent rotation to children (hierarchy + pivots)", () => {
