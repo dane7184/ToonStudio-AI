@@ -1,0 +1,79 @@
+[
+  {
+    "id": "chair",
+    "name": "Chair",
+    "file": "chair.svg",
+    "width": 150,
+    "height": 240
+  },
+  {
+    "id": "table",
+    "name": "Table",
+    "file": "table.svg",
+    "width": 360,
+    "height": 200
+  },
+  {
+    "id": "laptop",
+    "name": "Laptop",
+    "file": "laptop.svg",
+    "width": 150,
+    "height": 100
+  },
+  {
+    "id": "computer",
+    "name": "Computer",
+    "file": "computer.svg",
+    "width": 220,
+    "height": 200
+  },
+  {
+    "id": "mobile-phone",
+    "name": "Mobile Phone",
+    "file": "mobile-phone.svg",
+    "width": 50,
+    "height": 90
+  },
+  {
+    "id": "books",
+    "name": "Books",
+    "file": "books.svg",
+    "width": 150,
+    "height": 100
+  },
+  {
+    "id": "school-bag",
+    "name": "School Bag",
+    "file": "school-bag.svg",
+    "width": 130,
+    "height": 160
+  },
+  {
+    "id": "car",
+    "name": "Car",
+    "file": "car.svg",
+    "width": 620,
+    "height": 260
+  },
+  {
+    "id": "tree",
+    "name": "Tree",
+    "file": "tree.svg",
+    "width": 360,
+    "height": 520
+  },
+  {
+    "id": "door",
+    "name": "Door",
+    "file": "door.svg",
+    "width": 240,
+    "height": 520
+  },
+  {
+    "id": "window",
+    "name": "Window",
+    "file": "window.svg",
+    "width": 300,
+    "height": 300
+  }
+]

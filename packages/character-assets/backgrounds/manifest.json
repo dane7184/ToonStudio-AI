@@ -1,0 +1,86 @@
+[
+  {
+    "id": "classroom",
+    "name": "Classroom",
+    "file": "classroom.svg",
+    "category": "indoor",
+    "floorY": 0.685
+  },
+  {
+    "id": "school",
+    "name": "School",
+    "file": "school.svg",
+    "category": "outdoor",
+    "floorY": 0.687
+  },
+  {
+    "id": "bedroom",
+    "name": "Bedroom",
+    "file": "bedroom.svg",
+    "category": "indoor",
+    "floorY": 0.685
+  },
+  {
+    "id": "living-room",
+    "name": "Living Room",
+    "file": "living-room.svg",
+    "category": "indoor",
+    "floorY": 0.685
+  },
+  {
+    "id": "office",
+    "name": "Office",
+    "file": "office.svg",
+    "category": "indoor",
+    "floorY": 0.685
+  },
+  {
+    "id": "street",
+    "name": "Street",
+    "file": "street.svg",
+    "category": "outdoor",
+    "floorY": 0.767
+  },
+  {
+    "id": "village",
+    "name": "Village",
+    "file": "village.svg",
+    "category": "outdoor",
+    "floorY": 0.681
+  },
+  {
+    "id": "city",
+    "name": "City",
+    "file": "city.svg",
+    "category": "outdoor",
+    "floorY": 0.778
+  },
+  {
+    "id": "park",
+    "name": "Park",
+    "file": "park.svg",
+    "category": "outdoor",
+    "floorY": 0.648
+  },
+  {
+    "id": "hospital",
+    "name": "Hospital",
+    "file": "hospital.svg",
+    "category": "indoor",
+    "floorY": 0.685
+  },
+  {
+    "id": "restaurant",
+    "name": "Restaurant",
+    "file": "restaurant.svg",
+    "category": "indoor",
+    "floorY": 0.685
+  },
+  {
+    "id": "library",
+    "name": "Library",
+    "file": "library.svg",
+    "category": "indoor",
+    "floorY": 0.694
+  }
+]

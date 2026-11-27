@@ -1,0 +1,27 @@
+{
+  "name": "toonstudio-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local AI-powered 2D cartoon animation studio",
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace apps/web",
+    "build": "npm run build --workspace apps/web",
+    "start": "npm run start --workspace apps/web",
+    "assets": "tsx packages/character-assets/scripts/build.ts",
+    "test": "vitest run",
+    "e2e": "tsx scripts/dev/smoke.ts e2e-output http://localhost:3000",
+    "typecheck": "tsc -p apps/web --noEmit",
+    "lint": "npm run lint --workspace apps/web"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.8",
+    "playwright-core": "^1.65.1",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 260" width="620" height="260">
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M20 200v-50q0-22 26-28l84-16l70-66q12-12 32-12h170q22 0 36 14l64 66l70 12q28 6 28 30v50q0 12-14 12H34q-14 0-14-12z" fill="#e5645a" stroke="#2b2440" stroke-width="4"/>
+<path d="M24 150q0-22 26-28l84-16h368l70 12q24 5 28 26q-200-14-576 6z" fill="#f08a7e" opacity="0.7"/>
+<path d="M188 106l54-52q6-6 16-6h54v58z" fill="#bfe6f7" stroke="#2b2440" stroke-width="4"/>
+<path d="M330 48h68q12 0 20 8l50 50H330z" fill="#bfe6f7" stroke="#2b2440" stroke-width="4"/>
+<path d="M214 104l44-54h22l-44 54zM350 104l40-54h16l-40 54z" fill="#ffffff" opacity="0.4"/>
+<path d="M321 108v88M176 108q-14 40-10 60M476 108q20 30 20 60" fill="none" stroke="#b94a44" stroke-width="3.5"/>
+<rect x="338" y="124" width="30" height="9" rx="4" fill="#fffaf0" stroke="#2b2440" stroke-width="3"/>
+<rect x="206" y="124" width="30" height="9" rx="4" fill="#fffaf0" stroke="#2b2440" stroke-width="3"/>
+<rect x="8" y="190" width="604" height="22" rx="10" fill="#b94a44" stroke="#2b2440" stroke-width="4"/>
+<rect x="578" y="134" width="24" height="22" rx="6" fill="#fff3b0" stroke="#2b2440" stroke-width="3.5"/>
+<rect x="18" y="136" width="16" height="24" rx="5" fill="#e5484d" stroke="#2b2440" stroke-width="3.5"/>
+<path d="M100 212a56 56 0 0 1 112 0zM412 212a56 56 0 0 1 112 0z" fill="#7a2f2c" opacity="0.55"/>
+<circle cx="156" cy="208" r="46" fill="#3b3a55" stroke="#2b2440" stroke-width="4"/>
+<circle cx="156" cy="208" r="24" fill="#b9c1cc" stroke="#2b2440" stroke-width="3.5"/>
+<circle cx="156" cy="208" r="7" fill="#4a4763"/>
+<path d="M140 208h32M156 192v32" fill="none" stroke="#8d99ab" stroke-width="3"/>
+<circle cx="468" cy="208" r="46" fill="#3b3a55" stroke="#2b2440" stroke-width="4"/>
+<circle cx="468" cy="208" r="24" fill="#b9c1cc" stroke="#2b2440" stroke-width="3.5"/>
+<circle cx="468" cy="208" r="7" fill="#4a4763"/>
+<path d="M452 208h32M468 192v32" fill="none" stroke="#8d99ab" stroke-width="3"/>
+</g>
+</svg>
