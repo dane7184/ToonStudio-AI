@@ -13,4 +13,4 @@ data/*
 
 # Python (Phase 2)
 __pycache__/
-.venv/
+.venv/.pytest_cache/

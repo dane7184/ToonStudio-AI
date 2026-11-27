@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDownToLine, ArrowUpToLine, ChevronDown, ChevronUp, Copy, Diamond, FlipHorizontal2, Plus, Trash2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useState, useSyncExternalStore } from "react";
 import { cameraAt, CLIPS, CLOTHING_COLORS, EASE_OPTIONS, EXPRESSIONS, HAIR_COLORS, mergePalette, objectTransformAt, SKIN_TONES } from "@toonstudio/animation-engine";
 import { getCharacter } from "@toonstudio/character-assets";
@@ -13,6 +14,7 @@ import { Tip } from "@/components/tip";
 import { Button } from "@/components/ui/button";
 import { addKeyframe, isAnimated, keyframeAt, removeKeyframe, setAnimatable } from "@/lib/keyframes";
 import { cn } from "@/lib/utils";
+import { listVoices } from "@/services/audio-service";
 import { activeSceneStart, activeSceneTime, useActiveScene, useEditor, useSelectedObject } from "@/stores/editor-store";
 import { playback } from "@/stores/playback";
 
@@ -276,6 +278,7 @@ function ObjectProperties({ obj }: { obj: SceneObject }) {
 function CharacterProperties({ obj }: { obj: CharacterObject }) {
   const rig = getCharacter(obj.characterId);
   const edit = (recipe: (o: CharacterObject) => void) => useEditor.getState().mutateObject(obj.id, (o) => { if (o.type === "character") recipe(o); }, live);
+  const voices = useQuery({ queryKey: ["voices"], queryFn: listVoices, staleTime: 60_000, retry: false });
   if (!rig) return null;
   const palette = mergePalette(rig.palette, obj.customization);
   return (
@@ -323,13 +326,21 @@ function CharacterProperties({ obj }: { obj: CharacterObject }) {
       </Section>
       <Section title="Voice">
         <Row label="Voice">
-          <input className={inputClass} value={obj.voiceId ?? ""} placeholder={`Default (${rig.voice ?? "any"})`} maxLength={80} onChange={(ev) => edit((o) => void (o.voiceId = ev.target.value || null))} />
+          <select className={inputClass} value={obj.voiceId ?? ""} onChange={(ev) => edit((o) => void (o.voiceId = ev.target.value || null))} aria-label="Voice">
+            <option value="">Automatic ({rig.voice ?? "any"})</option>
+            {obj.voiceId && !voices.data?.voices.some((v) => v.id === obj.voiceId) ? <option value={obj.voiceId}>{obj.voiceId} (not installed)</option> : null}
+            {(voices.data?.voices ?? []).map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+              </option>
+            ))}
+          </select>
         </Row>
         <Row label="Speed">
           <Range value={obj.voiceSpeed} min={0.5} max={2} step={0.05} onChange={(v) => edit((o) => void (o.voiceSpeed = v))} />
           <span className="w-10 shrink-0 text-right text-xs tabular-nums">{obj.voiceSpeed.toFixed(2)}x</span>
         </Row>
-        <p className="text-[11px] text-muted-foreground">Saved with the character now; used once local text-to-speech (Piper) is connected in Phase 2.</p>
+        <p className="text-[11px] text-muted-foreground">Used when you generate speech for this character in the Audio panel.</p>
       </Section>
     </>
   );

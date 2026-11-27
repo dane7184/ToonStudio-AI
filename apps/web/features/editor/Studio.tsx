@@ -9,10 +9,13 @@ import { locate, objectTransformAt } from "@toonstudio/animation-engine";
 import type { AspectRatio } from "@toonstudio/shared-types";
 import { Tip } from "@/components/tip";
 import { Button } from "@/components/ui/button";
+import { ExportDialog } from "@/features/export/ExportDialog";
 import { deleteSelectedSegment, splitAtPlayhead, Timeline, toggleKeyframeAtPlayhead } from "@/features/timeline/Timeline";
 import { startDrag } from "@/hooks/use-drag";
+import { AudioEngine } from "@/lib/audio/audio-engine";
 import { setAnimatable } from "@/lib/keyframes";
 import type { StageRenderer } from "@/lib/stage/stage-renderer";
+import { backendAvailable } from "@/services/api";
 import { projectService } from "@/services/project-service";
 import { projectAssets } from "@/stores/assets";
 import { activeSceneTime, useEditor } from "@/stores/editor-store";
@@ -60,6 +63,7 @@ export function Studio({ projectId }: { projectId: string }) {
   const [rightW, setRightW] = useState(300);
   const [timelineH, setTimelineH] = useState(250);
   const [preview, setPreview] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const loaded = useQuery({
@@ -107,6 +111,14 @@ export function Studio({ projectId }: { projectId: string }) {
     }
   }, []);
 
+  // The server renders the document as stored, so an export first stores it; unlike autosave, a failure stops the export.
+  const saveForExport = useCallback(async () => {
+    const state = useEditor.getState();
+    if (!state.project || state.revision === state.savedRevision) return;
+    await projectService.save(state.project);
+    useEditor.getState().markSaved(state.revision);
+  }, []);
+
   // Autosave shortly after the last change, and when leaving the page.
   const revision = useEditor((s) => s.revision);
   const savedRevision = useEditor((s) => s.savedRevision);
@@ -127,6 +139,26 @@ export function Studio({ projectId }: { projectId: string }) {
       flush();
     };
   }, []);
+
+  // Sound: schedule the project's audio on the Web Audio clock and let that clock drive playback.
+  useEffect(() => {
+    const engine = new AudioEngine(playback, () => useEditor.getState().project, projectAssets.resolve);
+    engine.attach();
+    engine.preload();
+    let lastAudio: unknown = null;
+    const off = useEditor.subscribe((s) => {
+      // Re-read the audio whenever a clip or a scene length changes.
+      const key = s.project ? JSON.stringify([s.project.audio, s.project.scenes.map((sc) => [sc.duration, sc.audio])]) : "";
+      if (key === lastAudio) return;
+      lastAudio = key;
+      engine.preload();
+      if (playback.isPlaying()) void engine.start();
+    });
+    return () => {
+      off();
+      engine.detach();
+    };
+  }, [loaded.data]);
 
   // Follow playback into the next scene.
   useEffect(() => {
@@ -273,7 +305,15 @@ export function Studio({ projectId }: { projectId: string }) {
         <Button variant="outline" size="sm" onClick={() => { playback.pause(); setPreview(true); }}>
           <Eye /> Preview
         </Button>
-        <Button size="sm" onClick={() => toast.info("MP4 / WebM export (Remotion + FFmpeg) is Phase 4. Preview plays the full video in the meantime.")}>
+        <Button
+          size="sm"
+          data-testid="export-open"
+          onClick={async () => {
+            playback.pause();
+            if (await backendAvailable()) setExporting(true);
+            else toast.error("Start the local server (scripts/start) to export videos. Preview plays the full video without it.");
+          }}
+        >
           <Download /> Export video
         </Button>
       </header>
@@ -309,6 +349,7 @@ export function Studio({ projectId }: { projectId: string }) {
         ) : null}
       </div>
       <PreviewDialog project={project} open={preview} onOpenChange={setPreview} />
+      <ExportDialog project={project} open={exporting} onOpenChange={setExporting} save={saveForExport} />
     </div>
   );
 }

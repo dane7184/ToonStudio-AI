@@ -1,6 +1,6 @@
 "use client";
 
-import { Clapperboard, FolderOpen, LayoutGrid, Settings } from "lucide-react";
+import { Clapperboard, Film, FolderOpen, LayoutGrid, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/", label: "Projects", icon: LayoutGrid },
   { href: "/assets", label: "Asset library", icon: FolderOpen },
+  { href: "/exports", label: "Exports", icon: Film },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

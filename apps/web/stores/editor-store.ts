@@ -1,7 +1,7 @@
 import { produce } from "immer";
 import { create } from "zustand";
 import { projectDuration, sceneStartTimes } from "@toonstudio/animation-engine";
-import { createScene, newId, type Project, type Scene, type SceneObject } from "@toonstudio/scene-schema";
+import { audioClipSchema, createScene, newId, type AudioClip, type Project, type Scene, type SceneObject } from "@toonstudio/scene-schema";
 import { playback } from "./playback";
 
 const HISTORY_LIMIT = 100;
@@ -38,6 +38,8 @@ interface EditorState {
   setUi(patch: Partial<Pick<EditorState, "leftOpen" | "rightOpen" | "lowResPreview">>): void;
 
   addObject(obj: SceneObject): void;
+  /** Add an audio clip to the active scene on a free track; the scene grows to fit it. */
+  addAudioClip(clip: Partial<AudioClip> & Pick<AudioClip, "kind" | "name" | "src" | "start" | "duration">): string;
   removeObject(id: string): void;
   duplicateObject(id: string): void;
   reorderObject(id: string, direction: "front" | "back" | "forward" | "backward"): void;
@@ -171,6 +173,19 @@ export const useEditor = create<EditorState>((set, get) => ({
       scene.objects.push({ ...obj, z: top + 1 });
     });
     set({ selectedId: obj.id });
+  },
+
+  addAudioClip(input) {
+    const id = newId("aud");
+    get().mutateScene((scene) => {
+      const end = input.start + input.duration;
+      // First track where nothing overlaps the new clip.
+      let track = 0;
+      while (scene.audio.some((a) => a.track === track && a.start < end && input.start < a.start + a.duration)) track++;
+      scene.audio.push(audioClipSchema.parse({ ...input, id, track: Math.min(track, 16), sourceDuration: input.sourceDuration ?? input.duration }));
+      if (end > scene.duration) scene.duration = Math.min(600, Math.ceil(end * 10) / 10 + 0.3);
+    });
+    return id;
   },
 
   removeObject(id) {

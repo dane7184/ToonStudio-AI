@@ -10,6 +10,8 @@ import { BACKGROUNDS, CHARACTERS, getBackground, getCharacter, PROPS } from "@to
 import { newId, type AnimationId, type ExpressionId, type TextObject } from "@toonstudio/scene-schema";
 import { Tip } from "@/components/tip";
 import { Button } from "@/components/ui/button";
+import { AiPanel } from "@/features/ai/AiPanel";
+import { AudioPanel } from "@/features/audio/AudioPanel";
 import { CharacterThumb, svgDataUrl } from "@/features/characters/CharacterThumb";
 import { makeCharacter, makeImageProp, makeProp, makeText, TEXT_PRESETS } from "@/lib/factories";
 import { cn } from "@/lib/utils";
@@ -72,29 +74,9 @@ export function LeftPanelContent() {
         {panel === "animations" && <AnimationsPanel />}
         {panel === "expressions" && <ExpressionsPanel />}
         {panel === "text" && <TextPanel />}
-        {panel === "audio" && (
-          <ComingLater icon={<Music className="size-6" />} phase="Phase 2" title="Audio is not available yet">
-            Voice recording, uploads, Piper text-to-speech, music and Rhubarb lip-sync need the local backend, which is the next phase. Until then, speech
-            bubbles linked to a character make that character&apos;s mouth move.
-          </ComingLater>
-        )}
-        {panel === "ai" && (
-          <ComingLater icon={<Sparkles className="size-6" />} phase="Phase 3" title="AI assistant is not available yet">
-            Story generation with a local Ollama model arrives in Phase 3. Nothing here calls a cloud service.
-          </ComingLater>
-        )}
+        {panel === "audio" && <AudioPanel />}
+        {panel === "ai" && <AiPanel />}
       </div>
-    </div>
-  );
-}
-
-function ComingLater({ icon, phase, title, children }: { icon: React.ReactNode; phase: string; title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-4 text-center">
-      <span className="text-muted-foreground">{icon}</span>
-      <span className="rounded-full border px-2 py-0.5 text-[11px] text-muted-foreground">{phase}</span>
-      <p className="font-medium">{title}</p>
-      <p className="text-muted-foreground">{children}</p>
     </div>
   );
 }

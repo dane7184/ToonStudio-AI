@@ -6,6 +6,8 @@ import { projectDuration, stageSize } from "@toonstudio/animation-engine";
 import type { Project } from "@toonstudio/scene-schema";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AudioEngine } from "@/lib/audio/audio-engine";
+import { projectAssets } from "@/stores/assets";
 import { formatTime, PlaybackClock } from "@/stores/playback";
 import { StageView } from "./StageView";
 
@@ -41,6 +43,9 @@ function PreviewPlayer({ project }: { project: Project }) {
 
   useEffect(() => {
     clock.setDuration(duration);
+    const engine = new AudioEngine(clock, () => project, projectAssets.resolve);
+    engine.attach();
+    engine.preload();
     const off = clock.onFrame((t) => {
       if (rangeRef.current) rangeRef.current.value = String(t);
       if (timeRef.current) timeRef.current.textContent = formatTime(t);
@@ -50,8 +55,9 @@ function PreviewPlayer({ project }: { project: Project }) {
     return () => {
       off();
       clock.pause();
+      engine.detach();
     };
-  }, [clock, duration]);
+  }, [clock, duration, project]);
 
   return (
     <div className="flex flex-col items-center gap-3">

@@ -7,7 +7,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateRig } from "@toonstudio/animation-engine";
+import { CLIPS, EXPRESSIONS, validateRig } from "@toonstudio/animation-engine";
 import { buildCharacter, CHARACTER_SPECS } from "./character-builder";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -76,3 +76,21 @@ function bundleSvgDir(dir: string, exportName: string, typeName: string): void {
 
 bundleSvgDir("backgrounds", "BACKGROUND_ASSETS", "BackgroundManifestEntry");
 bundleSvgDir("props", "PROP_ASSETS", "PropManifestEntry");
+
+// Plain-JSON catalogue for the Python API (asset ids the AI and the validators may use).
+const readManifest = (dir: string) => {
+  const p = join(root, dir, "manifest.json");
+  return existsSync(p) ? JSON.parse(readFileSync(p, "utf8").trim()) : [];
+};
+const catalog = {
+  characters: rigFiles.map((f) => {
+    const rig = JSON.parse(readFileSync(join(root, "characters", f), "utf8"));
+    return { id: rig.id, name: rig.name, description: rig.description ?? "", voice: rig.voice ?? null, hairStyles: rig.hairStyles };
+  }),
+  backgrounds: readManifest("backgrounds"),
+  props: readManifest("props"),
+  animations: Object.values(CLIPS).map((c) => ({ id: c.id, name: c.name, category: c.category, duration: c.duration, loop: c.loop })),
+  expressions: Object.values(EXPRESSIONS).map((e) => ({ id: e.id, name: e.name })),
+};
+writeFileSync(join(root, "catalog.json"), JSON.stringify(catalog, null, 1) + "\n");
+console.log(`json catalog: ${catalog.characters.length} characters, ${catalog.backgrounds.length} backgrounds, ${catalog.props.length} props, ${catalog.animations.length} animations`);

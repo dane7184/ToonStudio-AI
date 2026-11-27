@@ -5,16 +5,23 @@
   "description": "Local AI-powered 2D cartoon animation studio",
   "workspaces": [
     "apps/web",
+    "apps/renderer",
     "packages/*"
   ],
   "scripts": {
     "dev": "npm run dev --workspace apps/web",
+    "dev:api": "node scripts/run-api.mjs",
+    "test:api": "node scripts/run-api.mjs --test",
     "build": "npm run build --workspace apps/web",
     "start": "npm run start --workspace apps/web",
     "assets": "tsx packages/character-assets/scripts/build.ts",
     "test": "vitest run",
     "e2e": "tsx scripts/dev/smoke.ts e2e-output http://localhost:3000",
-    "typecheck": "tsc -p apps/web --noEmit",
+    "e2e:audio": "tsx scripts/dev/e2e-audio.ts e2e-output http://localhost:3000 http://127.0.0.1:8000",
+    "e2e:export": "tsx scripts/dev/e2e-export.ts e2e-output http://localhost:3000 http://127.0.0.1:8000",
+    "render:setup": "node scripts/ensure-browser.mjs",
+    "e2e:story": "tsx scripts/dev/e2e-story.ts e2e-output http://localhost:3000 http://127.0.0.1:8000",
+    "typecheck": "tsc -p apps/web --noEmit && tsc -p apps/renderer --noEmit",
     "lint": "npm run lint --workspace apps/web"
   },
   "devDependencies": {

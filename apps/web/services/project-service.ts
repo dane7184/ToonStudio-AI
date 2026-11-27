@@ -1,14 +1,14 @@
 /**
- * Project persistence. Phase 1 stores everything in the browser's IndexedDB
- * (local to this machine, works offline). The interface is what the editor
- * depends on; Phase 2 adds a FastAPI + SQLite + filesystem implementation
- * behind the same interface.
+ * Project persistence. Two implementations of one interface:
+ * - ApiProjectService: the local FastAPI backend (SQLite + files under data/). Used whenever it is running.
+ * - IndexedDbProjectService: the browser's IndexedDB. Fallback when the backend is offline (no audio there).
  */
 import { createStore, del, get, keys, set } from "idb-keyval";
 import { projectDuration } from "@toonstudio/animation-engine";
 import { ASSET_CATALOG } from "@toonstudio/character-assets";
 import { newId, parseProject, validateReferences, type Project } from "@toonstudio/scene-schema";
 import type { ProjectSummary } from "@toonstudio/shared-types";
+import { api, API_BASE, apiUrl, backendAvailable, projectFileUrl } from "./api";
 
 export interface ProjectService {
   list(): Promise<ProjectSummary[]>;
@@ -17,12 +17,14 @@ export interface ProjectService {
   rename(id: string, name: string): Promise<void>;
   duplicate(id: string): Promise<Project>;
   remove(id: string): Promise<void>;
-  /** Serialise a project (and its imported assets) to a portable JSON file. */
-  exportFile(id: string): Promise<Blob>;
+  /** Where projects are stored: on disk through the backend, or in this browser. */
+  readonly kind: "disk" | "browser";
+  /** Serialise a project and its media to a portable file. */
+  exportFile(id: string): Promise<{ blob: Blob; extension: string }>;
   importFile(file: File): Promise<Project>;
   /** Store an imported image for a project; returns the relative asset reference. */
   saveAsset(projectId: string, file: File): Promise<string>;
-  /** Load every imported asset of a project as data URLs keyed by reference. */
+  /** URLs (or data URLs) of every media file of a project, keyed by relative reference. */
   loadAssets(projectId: string): Promise<Record<string, string>>;
 }
 
@@ -67,6 +69,7 @@ async function readAsDataUrl(file: Blob): Promise<string> {
 }
 
 class IndexedDbProjectService implements ProjectService {
+  readonly kind = "browser" as const;
   private projects = createStore("toonstudio-projects", "projects");
   private assets = createStore("toonstudio-assets", "assets");
 
@@ -125,11 +128,11 @@ class IndexedDbProjectService implements ProjectService {
     await Promise.all(all.filter((k) => k.startsWith(`${id}/`)).map((k) => del(k, this.assets)));
   }
 
-  async exportFile(id: string): Promise<Blob> {
+  async exportFile(id: string): Promise<{ blob: Blob; extension: string }> {
     const row = await get<StoredProject>(id, this.projects);
     if (!row) throw new Error("Project not found");
     const bundle: ExportBundle = { format: "toonstudio-project", version: 1, project: row.project, thumbnail: row.thumbnail, assets: await this.loadAssets(id) };
-    return new Blob([JSON.stringify(bundle)], { type: "application/json" });
+    return { blob: new Blob([JSON.stringify(bundle)], { type: "application/json" }), extension: "toonstudio.json" };
   }
 
   async importFile(file: File): Promise<Project> {
@@ -181,7 +184,133 @@ class IndexedDbProjectService implements ProjectService {
   }
 }
 
-export const projectService: ProjectService = new IndexedDbProjectService();
+class ApiProjectService implements ProjectService {
+  readonly kind = "disk" as const;
+  /** Ids known to exist on the server, so a first save can POST instead of probing with PUT. */
+  private known = new Set<string>();
+
+  async list(): Promise<ProjectSummary[]> {
+    const rows = await api<ProjectSummary[]>("/projects");
+    for (const r of rows) this.known.add(r.id);
+    return rows.map((r) => ({ ...r, thumbnail: r.thumbnail ? apiUrl(r.thumbnail) : null }));
+  }
+
+  async get(id: string): Promise<Project> {
+    const { project } = await api<{ project: unknown }>(`/projects/${encodeURIComponent(id)}`);
+    this.known.add(id);
+    return checked(project);
+  }
+
+  async save(project: Project, thumbnail?: string | null): Promise<void> {
+    const valid = checked(project);
+    const body = { project: valid, thumbnail: thumbnail ?? undefined };
+    const update = () => api(`/projects/${encodeURIComponent(valid.id)}`, { method: "PUT", json: body });
+    if (this.known.has(valid.id)) return void (await update());
+    try {
+      await api("/projects", { method: "POST", json: body });
+    } catch (e) {
+      if ((e as { status?: number }).status !== 409) throw e;
+      await update(); // it existed after all (e.g. created in another tab)
+    }
+    this.known.add(valid.id);
+  }
+
+  async rename(id: string, name: string): Promise<void> {
+    if (!name.trim()) throw new Error("Name cannot be empty");
+    await api(`/projects/${encodeURIComponent(id)}`, { method: "PATCH", json: { name: name.trim().slice(0, 160) } });
+  }
+
+  async duplicate(id: string): Promise<Project> {
+    const { project } = await api<{ project: unknown }>(`/projects/${encodeURIComponent(id)}/duplicate`, { method: "POST" });
+    return checked(project);
+  }
+
+  async remove(id: string): Promise<void> {
+    await api(`/projects/${encodeURIComponent(id)}`, { method: "DELETE" });
+  }
+
+  async exportFile(id: string): Promise<{ blob: Blob; extension: string }> {
+    const res = await fetch(`${API_BASE}/api/v1/projects/${encodeURIComponent(id)}/export`);
+    if (!res.ok) throw new Error("The project could not be exported.");
+    return { blob: await res.blob(), extension: "toonstudio.zip" };
+  }
+
+  async importFile(file: File): Promise<Project> {
+    if (file.name.toLowerCase().endsWith(".json")) {
+      // Check the document against the full schema before the server stores it.
+      let data: unknown;
+      try {
+        data = JSON.parse(await file.text());
+      } catch {
+        throw new Error("The file is not valid JSON.");
+      }
+      const bundle = data as Partial<ExportBundle>;
+      checked(bundle && bundle.format === "toonstudio-project" ? bundle.project : data);
+    }
+    const form = new FormData();
+    form.append("file", file);
+    const { project } = await api<{ project: unknown }>("/projects/import", { method: "POST", body: form });
+    try {
+      return checked(project);
+    } catch (e) {
+      // The archive held a document the editor cannot open: do not leave it behind.
+      await this.remove((project as { id: string }).id).catch(() => {});
+      throw e;
+    }
+  }
+
+  async saveAsset(projectId: string, file: File): Promise<string> {
+    const form = new FormData();
+    form.append("projectId", projectId);
+    form.append("kind", "image");
+    form.append("file", file);
+    return (await api<{ ref: string }>("/media/upload", { method: "POST", body: form })).ref;
+  }
+
+  async loadAssets(projectId: string): Promise<Record<string, string>> {
+    const { files } = await api<{ files: string[] }>(`/projects/${encodeURIComponent(projectId)}/files`);
+    return Object.fromEntries(files.map((ref) => [ref, projectFileUrl(projectId, ref)]));
+  }
+}
+
+export const browserProjectService = new IndexedDbProjectService();
+export const apiProjectService = new ApiProjectService();
+
+/** The backend when it is running, otherwise browser storage. */
+export async function activeService(): Promise<ProjectService> {
+  return (await backendAvailable()) ? apiProjectService : browserProjectService;
+}
+
+/** Facade used by the UI: every call goes to whichever store is active. */
+export const projectService = {
+  kind: async () => (await activeService()).kind,
+  list: async () => (await activeService()).list(),
+  get: async (id: string) => (await activeService()).get(id),
+  save: async (project: Project, thumbnail?: string | null) => (await activeService()).save(project, thumbnail),
+  rename: async (id: string, name: string) => (await activeService()).rename(id, name),
+  duplicate: async (id: string) => (await activeService()).duplicate(id),
+  remove: async (id: string) => (await activeService()).remove(id),
+  exportFile: async (id: string) => (await activeService()).exportFile(id),
+  importFile: async (file: File) => (await activeService()).importFile(file),
+  saveAsset: async (projectId: string, file: File) => (await activeService()).saveAsset(projectId, file),
+  loadAssets: async (projectId: string) => (await activeService()).loadAssets(projectId),
+};
+
+/**
+ * Copy projects created in the browser (Phase 1 storage) into the backend.
+ * Returns how many were moved; the browser copies are removed once stored on disk.
+ */
+export async function migrateBrowserProjects(): Promise<number> {
+  const rows = await browserProjectService.list();
+  let moved = 0;
+  for (const row of rows) {
+    const { blob } = await browserProjectService.exportFile(row.id);
+    await apiProjectService.importFile(new File([blob], "browser-project.json", { type: "application/json" }));
+    await browserProjectService.remove(row.id);
+    moved++;
+  }
+  return moved;
+}
 
 export function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);

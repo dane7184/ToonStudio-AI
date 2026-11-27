@@ -15,6 +15,8 @@ interface Entry {
 export class TextureCache {
   private entries = new Map<string, Entry>();
   private tick = 0;
+  /** Textures requested but not loaded (or failed) yet. A frame exporter waits for this to reach 0. */
+  pending = 0;
   onReady: () => void = () => {};
 
   constructor(private maxEntries = 600) {}
@@ -24,6 +26,8 @@ export class TextureCache {
       try {
         const img = new Image();
         img.decoding = "async";
+        // Media served by the local API is cross-origin; without this the canvas is tainted.
+        if (/^https?:/.test(src)) img.crossOrigin = "anonymous";
         img.src = src;
         await img.decode();
         const w = width ?? img.naturalWidth;
@@ -47,8 +51,11 @@ export class TextureCache {
       } catch (err) {
         console.warn("[textures] failed to load", key.slice(0, 80), err);
         return null;
+      } finally {
+        this.pending--;
       }
     })();
+    this.pending++;
     const entry: Entry = { texture: null, promise, lastUsed: this.tick };
     this.entries.set(key, entry);
     this.evict();

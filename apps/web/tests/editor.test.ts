@@ -6,7 +6,7 @@ import { createProject, parseProject, validateReferences } from "@toonstudio/sce
 import { createSampleStory } from "@/features/editor/sample-story";
 import { makeCharacter, makeText } from "@/lib/factories";
 import { addKeyframe, removeKeyframe, setAnimatable } from "@/lib/keyframes";
-import { projectService, ProjectValidationError } from "@/services/project-service";
+import { browserProjectService as projectService, ProjectValidationError } from "@/services/project-service";
 import { useEditor } from "@/stores/editor-store";
 import { formatTime, PlaybackClock } from "@/stores/playback";
 
@@ -240,7 +240,8 @@ describe("project save and load", () => {
     const ref = await projectService.saveAsset(sample.id, png);
     expect(ref).toMatch(/^assets\/img-[a-z0-9]+\.png$/);
 
-    const blob = await projectService.exportFile(sample.id);
+    const { blob, extension } = await projectService.exportFile(sample.id);
+    expect(extension).toBe("toonstudio.json");
     const imported = await projectService.importFile(new File([await blob.text()], "story.json", { type: "application/json" }));
     expect(imported.id).not.toBe(sample.id);
     expect(imported.scenes).toEqual(sample.scenes);

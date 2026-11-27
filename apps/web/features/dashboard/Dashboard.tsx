@@ -1,10 +1,11 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Download, FilePlus2, Film, Loader2, Mic, MoreVertical, Pencil, Search, Sparkles, Trash2, Upload, Wand2 } from "lucide-react";
+import { Copy, Download, FilePlus2, Film, HardDrive, Loader2, Mic, MoreVertical, Pencil, Search, ServerOff, Sparkles, Trash2, Upload, Wand2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { CHARACTERS } from "@toonstudio/character-assets";
 import { createProject } from "@toonstudio/scene-schema";
 import type { AspectRatio, ProjectSummary } from "@toonstudio/shared-types";
 import { AppHeader } from "@/components/app-header";
@@ -13,9 +14,14 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GenerateDialog } from "@/features/ai/GenerateDialog";
+import { CharacterThumb } from "@/features/characters/CharacterThumb";
 import { createSampleStory } from "@/features/editor/sample-story";
+import { makeCharacter } from "@/lib/factories";
+import { api, backendAvailable } from "@/services/api";
+import { useEditor } from "@/stores/editor-store";
 import { cn } from "@/lib/utils";
-import { downloadBlob, projectService, ProjectValidationError, safeFileName } from "@/services/project-service";
+import { browserProjectService, downloadBlob, migrateBrowserProjects, projectService, ProjectValidationError, safeFileName } from "@/services/project-service";
 import { formatTime } from "@/stores/playback";
 
 const ASPECTS: { id: AspectRatio; label: string; hint: string; box: string }[] = [
@@ -35,13 +41,22 @@ export function Dashboard() {
   const [search, setSearch] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState("Untitled project");
-  const [aspect, setAspect] = useState<AspectRatio>("9:16");
+  const [chosenAspect, setAspect] = useState<AspectRatio | null>(null);
+  const [audioOpen, setAudioOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [audioCharacter, setAudioCharacter] = useState(CHARACTERS[0]?.id ?? "");
+
+  const online = useQuery({ queryKey: ["backend"], queryFn: () => backendAvailable(true), staleTime: 10_000 });
+  const defaults = useQuery({ queryKey: ["settings"], queryFn: () => api<{ settings: { default_aspect_ratio: AspectRatio } }>("/settings"), enabled: online.data === true });
+  const aspect: AspectRatio = chosenAspect ?? defaults.data?.settings.default_aspect_ratio ?? "9:16";
+  // Projects made before the local server existed live in this browser; offer to move them to disk.
+  const stranded = useQuery({ queryKey: ["browser-projects"], queryFn: () => browserProjectService.list(), enabled: online.data === true });
   const [renaming, setRenaming] = useState<ProjectSummary | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [deleting, setDeleting] = useState<ProjectSummary | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const projects = useQuery({ queryKey: ["projects"], queryFn: () => projectService.list() });
+  const projects = useQuery({ queryKey: ["projects", online.data], queryFn: () => projectService.list(), enabled: !online.isLoading });
   const refresh = () => qc.invalidateQueries({ queryKey: ["projects"] });
   const onError = (e: unknown) => toast.error(errorMessage(e));
 
@@ -52,6 +67,30 @@ export function Dashboard() {
       return project;
     },
     onSuccess: (p) => router.push(`/studio/${p.id}`),
+    onError,
+  });
+  const fromAudio = useMutation({
+    mutationFn: async () => {
+      const rig = CHARACTERS.find((c) => c.id === audioCharacter) ?? CHARACTERS[0];
+      const project = createProject(`${rig.name} talking`, aspect);
+      project.scenes[0].backgroundId = "living-room";
+      project.scenes[0].objects.push(makeCharacter(rig.id, { x: 0.5, y: 0.9, scale: 1.25, z: 1 }));
+      await projectService.save(project, null);
+      return project;
+    },
+    onSuccess: (p) => {
+      useEditor.setState({ leftPanel: "audio", leftOpen: true });
+      router.push(`/studio/${p.id}`);
+    },
+    onError,
+  });
+  const migrate = useMutation({
+    mutationFn: () => migrateBrowserProjects(),
+    onSuccess: (n) => {
+      toast.success(`Moved ${n} project${n === 1 ? "" : "s"} to local storage`);
+      void qc.invalidateQueries({ queryKey: ["browser-projects"] });
+      refresh();
+    },
     onError,
   });
   const sample = useMutation({
@@ -99,7 +138,8 @@ export function Dashboard() {
 
   async function exportProject(p: ProjectSummary) {
     try {
-      downloadBlob(await projectService.exportFile(p.id), `${safeFileName(p.name)}.toonstudio.json`);
+      const { blob, extension } = await projectService.exportFile(p.id);
+      downloadBlob(blob, `${safeFileName(p.name)}.${extension}`);
     } catch (e) {
       onError(e);
     }
@@ -127,16 +167,14 @@ export function Dashboard() {
             <ActionCard
               icon={<Wand2 className="size-5" />}
               title="Generate video with AI"
-              text="Turn a story prompt into scenes with a local Ollama model."
-              badge="Phase 3"
-              onClick={() => toast.info("AI story generation arrives in Phase 3 (local Ollama). Try the sample story for now.")}
+              text="Turn a story idea into scenes with voices, written by a local Ollama model."
+              onClick={() => (online.data ? setAiOpen(true) : toast.error("Start the local server (scripts/start) to generate stories. The sample story works without it."))}
             />
             <ActionCard
               icon={<Mic className="size-5" />}
               title="Animate from audio"
               text="Record or upload a voice and lip-sync a character to it."
-              badge="Phase 2"
-              onClick={() => toast.info("Audio recording, TTS and lip-sync arrive in Phase 2 (local backend).")}
+              onClick={() => (online.data ? setAudioOpen(true) : toast.error("Start the local server (scripts/start) to use recording, text-to-speech and lip-sync."))}
             />
           </section>
 
@@ -144,6 +182,15 @@ export function Dashboard() {
             <div className="flex items-center gap-3">
               <h1 className="text-lg font-semibold">Recent projects</h1>
               <span className="text-muted-foreground">{projects.data ? `${projects.data.length} total` : ""}</span>
+              {online.data === true ? (
+                <span className="flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] text-muted-foreground" title="Projects are saved as files under the data folder">
+                  <HardDrive className="size-3" /> Saved on this computer
+                </span>
+              ) : online.data === false ? (
+                <span className="flex items-center gap-1 rounded-full border border-amber-500/50 px-2 py-0.5 text-[11px] text-amber-500" title="The local server is not running; projects are kept in this browser and audio is unavailable">
+                  <ServerOff className="size-3" /> Server offline: browser storage
+                </span>
+              ) : null}
               <div className="relative ml-auto w-64">
                 <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search projects" className="pl-8" aria-label="Search projects" />
@@ -157,7 +204,7 @@ export function Dashboard() {
               <input
                 ref={fileInput}
                 type="file"
-                accept=".json,application/json"
+                accept=".zip,.json,application/zip,application/json"
                 className="hidden"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -167,7 +214,18 @@ export function Dashboard() {
               />
             </div>
 
-            {projects.isLoading ? (
+            {online.data && stranded.data && stranded.data.length > 0 ? (
+              <div className="flex items-center gap-3 rounded-lg border border-primary/40 bg-accent/40 px-3 py-2">
+                <span className="flex-1">
+                  {stranded.data.length} project{stranded.data.length === 1 ? " is" : "s are"} still stored in this browser from before the local server was set up.
+                </span>
+                <Button size="sm" onClick={() => migrate.mutate()} disabled={migrate.isPending}>
+                  {migrate.isPending ? <Loader2 className="animate-spin" /> : <HardDrive />} Move to local storage
+                </Button>
+              </div>
+            ) : null}
+
+            {projects.isLoading || online.isLoading ? (
               <div className="flex h-48 items-center justify-center text-muted-foreground">
                 <Loader2 className="mr-2 size-4 animate-spin" /> Loading projects
               </div>
@@ -305,6 +363,47 @@ export function Dashboard() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <GenerateDialog open={aiOpen} onOpenChange={setAiOpen} defaultAspect={aspect} />
+
+      <Dialog open={audioOpen} onOpenChange={setAudioOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Animate from audio</DialogTitle>
+            <DialogDescription>Pick who speaks. In the studio you can record, upload or type the speech, and the mouth is animated to it.</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-6 gap-1.5">
+            {CHARACTERS.map((rig) => (
+              <button
+                key={rig.id}
+                type="button"
+                aria-pressed={audioCharacter === rig.id}
+                onClick={() => setAudioCharacter(rig.id)}
+                className={cn("flex flex-col items-center rounded-lg border p-1 text-[11px] transition-colors hover:bg-muted", audioCharacter === rig.id && "border-primary bg-accent")}
+              >
+                <CharacterThumb rig={rig} height={84} />
+                {rig.name}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <Label>Aspect ratio</Label>
+            {ASPECTS.map((a) => (
+              <Button key={a.id} size="sm" variant={aspect === a.id ? "default" : "outline"} aria-pressed={aspect === a.id} onClick={() => setAspect(a.id)}>
+                {a.label}
+              </Button>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAudioOpen(false)}>
+              Cancel
+            </Button>
+            <Button disabled={fromAudio.isPending} onClick={() => fromAudio.mutate()}>
+              {fromAudio.isPending ? <Loader2 className="animate-spin" /> : <Mic />} Open studio
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

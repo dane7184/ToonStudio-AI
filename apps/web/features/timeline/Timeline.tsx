@@ -6,10 +6,12 @@ import { create } from "zustand";
 import { drawOrder, EXPRESSIONS, getClip, objectEnd } from "@toonstudio/animation-engine";
 import { newId, type Scene, type SceneObject } from "@toonstudio/scene-schema";
 import { Tip } from "@/components/tip";
+import { Waveform } from "@/features/audio/Waveform";
 import { Button } from "@/components/ui/button";
 import { startDrag } from "@/hooks/use-drag";
 import { addKeyframe, keyframeAt, removeKeyframe } from "@/lib/keyframes";
 import { cn } from "@/lib/utils";
+import { projectAssets } from "@/stores/assets";
 import { activeSceneStart, activeSceneTime, useActiveScene, useEditor } from "@/stores/editor-store";
 import { formatTime, playback } from "@/stores/playback";
 
@@ -285,7 +287,7 @@ export function Timeline() {
     ));
   }
 
-  function segmentBlock(ref: SegmentRef, seg: { start: number; duration: number }, label: string, color: string) {
+  function segmentBlock(ref: SegmentRef, seg: { start: number; duration: number; src?: string; offset?: number }, label: string, color: string) {
     const selected = segment?.id === ref.id;
     const s0 = seg.start;
     const d0 = seg.duration;
@@ -303,7 +305,13 @@ export function Timeline() {
         (dt) =>
           mutateSeg((target) => {
             if (mode === "move") target.start = r2(Math.min(Math.max(0, snap(s0 + dt)), Math.max(0, duration - d0)));
-            else if (mode === "end") target.duration = r2(Math.max(MIN_LEN, Math.min(snap(s0 + d0 + dt), duration) - s0));
+            else if (mode === "end") {
+              let len = Math.max(MIN_LEN, Math.min(snap(s0 + d0 + dt), duration) - s0);
+              // An audio clip cannot be stretched past the end of its file.
+              const audio = target as { sourceDuration?: number | null; offset?: number };
+              if (ref.kind === "audio" && audio.sourceDuration) len = Math.min(len, audio.sourceDuration - (audio.offset ?? 0));
+              target.duration = r2(len);
+            }
             else {
               const start = Math.min(Math.max(0, snap(s0 + dt)), s0 + d0 - MIN_LEN);
               if (ref.kind === "audio" && target.offset !== undefined) target.offset = Math.max(0, r2(target.offset + (start - target.start)));
@@ -324,7 +332,8 @@ export function Timeline() {
         onPointerDown={drag("move")}
         data-testid={`segment-${ref.kind}`}
       >
-        {label}
+        {ref.kind === "audio" && seg.src ? <Waveform url={projectAssets.resolve(seg.src)} offset={seg.offset ?? 0} duration={seg.duration} width={seg.duration * pps} /> : null}
+        <span className="relative">{label}</span>
         <div className="absolute top-0 bottom-0 left-0 w-1.5 cursor-ew-resize bg-white/30 hover:bg-white/70" onPointerDown={drag("start")} />
         <div className="absolute top-0 right-0 bottom-0 w-1.5 cursor-ew-resize bg-white/30 hover:bg-white/70" onPointerDown={drag("end")} />
       </div>

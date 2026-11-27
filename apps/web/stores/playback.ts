@@ -6,6 +6,13 @@
 type FrameListener = (time: number) => void;
 type StateListener = () => void;
 
+/** A monotonic clock in seconds. `exact` sources (the audio clock) are never clamped. */
+export interface TimeSource {
+  now(): number;
+  exact(): boolean;
+}
+const PERFORMANCE_CLOCK: TimeSource = { now: () => performance.now() / 1000, exact: () => false };
+
 export class PlaybackClock {
   private time = 0;
   private playing = false;
@@ -15,6 +22,8 @@ export class PlaybackClock {
   private lastStamp = 0;
   private frameListeners = new Set<FrameListener>();
   private stateListeners = new Set<StateListener>();
+  private jumpListeners = new Set<FrameListener>();
+  private source: TimeSource = PERFORMANCE_CLOCK;
   loop = false;
 
   getTime = (): number => this.time;
@@ -38,6 +47,25 @@ export class PlaybackClock {
     return () => this.stateListeners.delete(fn);
   };
 
+  /**
+   * Drive playback from another clock. The editor passes the Web Audio clock so
+   * the picture (and lip-sync) follows the sound instead of drifting from it.
+   */
+  setTimeSource(source: TimeSource | null): void {
+    this.source = source ?? PERFORMANCE_CLOCK;
+    this.lastStamp = this.source.now();
+  }
+
+  /** Called when time moves discontinuously (seek, loop restart): audio must be rescheduled. */
+  onJump(fn: FrameListener): () => void {
+    this.jumpListeners.add(fn);
+    return () => this.jumpListeners.delete(fn);
+  }
+
+  private emitJump(): void {
+    for (const fn of this.jumpListeners) fn(this.time);
+  }
+
   private emitFrame(): void {
     for (const fn of this.frameListeners) fn(this.time);
   }
@@ -48,6 +76,7 @@ export class PlaybackClock {
 
   seek(time: number): void {
     this.time = Math.min(Math.max(0, time), this.duration);
+    this.emitJump();
     this.emitFrame();
   }
 
@@ -60,7 +89,7 @@ export class PlaybackClock {
     if (this.playing || this.duration <= 0) return;
     if (this.time >= this.duration - 1e-3) this.time = 0;
     this.playing = true;
-    this.lastStamp = performance.now();
+    this.lastStamp = this.source.now();
     this.raf = requestAnimationFrame(this.step);
     this.emitState();
   }
@@ -82,15 +111,20 @@ export class PlaybackClock {
     this.seek(0);
   }
 
-  private step = (stamp: number): void => {
+  private step = (): void => {
     if (!this.playing) return;
-    // Clamp long gaps (background tab) so playback does not jump.
-    const dt = Math.min(0.1, (stamp - this.lastStamp) / 1000);
+    const stamp = this.source.now();
+    // Without audio, clamp long gaps (background tab) so playback does not jump.
+    // With the audio clock, keep exact time so picture and sound stay together.
+    const elapsed = Math.max(0, stamp - this.lastStamp);
+    const dt = this.source.exact() ? elapsed : Math.min(0.1, elapsed);
     this.lastStamp = stamp;
     this.time += dt;
     if (this.time >= this.duration) {
-      if (this.loop) this.time = 0;
-      else {
+      if (this.loop) {
+        this.time = 0;
+        this.emitJump();
+      } else {
         this.time = this.duration;
         this.emitFrame();
         this.pause();

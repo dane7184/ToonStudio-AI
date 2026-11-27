@@ -21,8 +21,9 @@ export const CharacterThumb = memo(function CharacterThumb({ rig, height = 120, 
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rig, height, paletteKey, inputKey]);
+  // Decorative: every use sits next to a visible label, so a repeated name would only add noise for screen readers.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={rig.name} height={height} draggable={false} className={className} style={{ height }} />;
+  return <img src={src} alt="" height={height} draggable={false} className={className} style={{ height }} />;
 });
 
 const urlCache = new Map<string, string>();
