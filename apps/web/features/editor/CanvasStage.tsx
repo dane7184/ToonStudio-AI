@@ -177,7 +177,8 @@ export function CanvasStage({ rendererRef }: { rendererRef: React.RefObject<Stag
     if (e.button !== 0 && e.button !== 2) return;
     const hit = hitTest(e.clientX, e.clientY);
     useEditor.getState().select(hit?.id ?? null);
-    if (hit && e.button === 0) beginMove(e, hit);
+    // A held prop goes where its holder's hand goes: it can be selected, scaled and rotated, not dragged.
+    if (hit && e.button === 0 && !(hit.type === "prop" && hit.holderId)) beginMove(e, hit);
   }
 
   function beginResize(e: React.PointerEvent) {
@@ -214,7 +215,9 @@ export function CanvasStage({ rendererRef }: { rendererRef: React.RefObject<Stag
     const start = objectTransformAt(obj, t);
     const rect = overlayRef.current!.getBoundingClientRect();
     const { matrix, vs, st } = camera();
-    const a = apply(matrix, start.x * st.width, start.y * st.height);
+    // A held prop turns about the hand (its box centre), not its unused stage position.
+    const box = obj.type === "prop" && obj.holderId ? rendererRef.current?.boxes().get(obj.id) : undefined;
+    const a = box ? apply(matrix, box.cx, box.cy) : apply(matrix, start.x * st.width, start.y * st.height);
     const anchor = { x: rect.left + a.x * vs, y: rect.top + a.y * vs };
     const angle0 = Math.atan2(e.clientY - anchor.y, e.clientX - anchor.x);
     playback.pause();

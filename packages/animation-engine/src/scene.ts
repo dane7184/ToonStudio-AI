@@ -8,16 +8,17 @@ import type {
   Keyframe,
   KeyframeProp,
   Project,
+  PropObject,
   Scene,
   SceneObject,
   TextObject,
   Transition,
 } from "@toonstudio/scene-schema";
 import { STAGE_SIZES, type Viseme } from "@toonstudio/shared-types";
-import type { CharacterInput } from "./character";
+import { evaluateCharacter, type CharacterInput } from "./character";
 import { getEase } from "./easing";
 import { proceduralViseme, visemeAt } from "./lipsync";
-import { clamp, compose, hashString, lerp, type Matrix } from "./math";
+import { apply, clamp, compose, hashString, lerp, type Matrix } from "./math";
 import type { CharacterRig } from "./rig";
 
 export interface StageSize {
@@ -241,6 +242,59 @@ export function characterInputFor(scene: Scene, obj: CharacterObject, t: number)
     viseme: visemeFor(scene, obj, t),
     seed: hashString(obj.id),
     hairStyle: obj.customization.hairStyle,
+  };
+}
+
+/** The character object holding `prop`, or null when it is free-standing (or the holder is gone). */
+export function holderOf(scene: Scene, prop: PropObject): CharacterObject | null {
+  if (!prop.holderId) return null;
+  const holder = scene.objects.find((o) => o.id === prop.holderId);
+  return holder && holder.type === "character" ? holder : null;
+}
+
+/** A held prop is shown only while both it and its holder are on stage. */
+export function isSceneObjectVisible(scene: Scene, obj: SceneObject, t: number): boolean {
+  if (!isObjectVisible(obj, t, scene.duration)) return false;
+  const holder = obj.type === "prop" ? holderOf(scene, obj) : null;
+  return !holder || isObjectVisible(holder, t, scene.duration);
+}
+
+/** Palm centre below the wrist joint, as a fraction of the rig height. */
+const GRIP_FRACTION = 0.03;
+
+/**
+ * Transform of a prop held in a character's hand at scene time `t`, or null
+ * when the prop is not held (use objectTransformAt then).
+ *
+ * - x / y: the holder's palm (normalised stage position); the prop is drawn
+ *   CENTRED there, unlike a free prop which stands on its x / y.
+ * - scale: the prop's own scale times the holder's, so it grows with them.
+ * - rotation: the prop stays upright relative to the holder and only tips with
+ *   the wrist (the hand bone's own rotation), e.g. a cup while drinking.
+ * - opacity: the prop's own times the holder's.
+ */
+export function heldPropTransform(
+  scene: Scene,
+  prop: PropObject,
+  t: number,
+  stage: StageSize,
+  rigOf: (characterId: string) => CharacterRig | undefined,
+): ObjectTransform | null {
+  const holder = holderOf(scene, prop);
+  const rig = holder ? rigOf(holder.characterId) : undefined;
+  if (!holder || !rig) return null;
+  const own = objectTransformAt(prop, t);
+  const body = objectTransformAt(holder, t);
+  const frame = evaluateCharacter(rig, characterInputFor(scene, holder, t), characterRootMatrix(holder, body, rig, stage));
+  const bone = prop.holderHand === "left" ? "handL" : "handR";
+  const palm = apply(frame.world[bone], 0, rig.height * GRIP_FRACTION);
+  const wrist = (frame.pose[bone]?.rotation ?? 0) * (holder.flipX ? -1 : 1);
+  return {
+    x: palm.x / stage.width,
+    y: palm.y / stage.height,
+    scale: own.scale * body.scale,
+    rotation: own.rotation + body.rotation + wrist,
+    opacity: own.opacity * body.opacity,
   };
 }
 

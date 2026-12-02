@@ -9,7 +9,7 @@ import { cameraAt, CLIPS, CLOTHING_COLORS, EASE_OPTIONS, EXPRESSIONS, HAIR_COLOR
 import { getCharacter } from "@toonstudio/character-assets";
 import {
   TEXT_ANIMATIONS, TEXT_STYLES, TRANSITION_TYPES,
-  type AnimationId, type CharacterObject, type ExpressionId, type KeyframeProp, type Scene, type SceneObject, type TextObject,
+  type AnimationId, type CharacterObject, type ExpressionId, type HolderHand, type KeyframeProp, type PropObject, type Scene, type SceneObject, type TextObject,
 } from "@toonstudio/scene-schema";
 import type { AspectRatio } from "@toonstudio/shared-types";
 import { Tip } from "@/components/tip";
@@ -380,6 +380,8 @@ function ObjectProperties({ obj }: { obj: SceneObject }) {
   const key = keyframeAt(obj, t);
   const edit = (recipe: (o: SceneObject) => void) => e().mutateObject(obj.id, recipe, live);
   const setProp = (prop: KeyframeProp, value: number) => edit((o) => setAnimatable(o, prop, value, activeSceneTime()));
+  // A held prop sits in its holder's hand, so its own position does nothing.
+  const held = obj.type === "prop" && obj.holderId !== null;
   const dot = (prop: KeyframeProp) =>
     isAnimated(obj, prop) ? <Diamond className={cn("size-3 shrink-0", key?.[prop] !== undefined ? "fill-primary text-primary" : "text-primary/60")} aria-label="Animated" /> : null;
 
@@ -402,8 +404,8 @@ function ObjectProperties({ obj }: { obj: SceneObject }) {
         }
       >
         <Row label="Position">
-          <Num value={now.x * 100} step={0.5} suffix="X" onChange={(v) => setProp("x", v / 100)} />
-          <Num value={now.y * 100} step={0.5} suffix="Y" onChange={(v) => setProp("y", v / 100)} />
+          <Num value={now.x * 100} step={0.5} suffix="X" disabled={held} onChange={(v) => setProp("x", v / 100)} />
+          <Num value={now.y * 100} step={0.5} suffix="Y" disabled={held} onChange={(v) => setProp("y", v / 100)} />
           {dot("x") ?? dot("y")}
         </Row>
         <Row label="Scale">
@@ -440,6 +442,7 @@ function ObjectProperties({ obj }: { obj: SceneObject }) {
       <MotionSection obj={obj} />
 
       {obj.type === "character" ? <CharacterProperties obj={obj} /> : null}
+      {obj.type === "prop" ? <PropProperties obj={obj} /> : null}
       {obj.type === "text" ? <TextProperties obj={obj} /> : null}
     </>
   );
@@ -546,6 +549,39 @@ const CharacterProperties = memo(function CharacterProperties({ obj }: { obj: Ch
     </>
   );
 }, sameFields<CharacterObject>(["id", "characterId", "customization", "expression", "animation", "voiceId", "voiceSpeed"]));
+
+const PropProperties = memo(function PropProperties({ obj }: { obj: PropObject }) {
+  // A flat [id, name, z, ...] list compared by value, so moving things around the scene does not re-render this section.
+  const flat = useEditor(useShallow((s) => (s.project?.scenes.find((sc) => sc.id === s.activeSceneId)?.objects ?? []).filter((o) => o.type === "character").flatMap((o) => [o.id, o.name, o.z])));
+  const characters: { id: string; name: string; z: number }[] = [];
+  for (let i = 0; i < flat.length; i += 3) characters.push({ id: flat[i] as string, name: flat[i + 1] as string, z: flat[i + 2] as number });
+  const hold = (holderId: string | null) => {
+    const e = useEditor.getState();
+    e.mutateObject(obj.id, (o) => { if (o.type === "prop") o.holderId = holderId; }, live);
+    // Something in a hand is drawn in front of the body.
+    const holder = characters.find((c) => c.id === holderId);
+    if (holder && obj.z <= holder.z) e.reorderObject(obj.id, "front");
+  };
+  return (
+    <Section title="Held by">
+      <Row label="Character">
+        <Select value={obj.holderId ?? ""} options={[{ value: "", label: "Nobody (stands on the stage)" }, ...characters.map((c) => ({ value: c.id, label: c.name }))]} onChange={(v) => hold(v || null)} />
+      </Row>
+      {obj.holderId ? (
+        <Row label="Hand">
+          <Select value={obj.holderHand} options={[{ value: "right" as HolderHand, label: "Right of screen" }, { value: "left" as HolderHand, label: "Left of screen" }]} onChange={(v) => useEditor.getState().mutateObject(obj.id, (o) => { if (o.type === "prop") o.holderHand = v; }, live)} />
+        </Row>
+      ) : null}
+      <p className="text-[11px] text-muted-foreground">
+        {obj.holderId
+          ? "The prop follows this hand through every animation. Scale and rotation still apply; position is taken from the hand. Eating and Drinking use the hand on the right of the screen (the left one if the character is flipped)."
+          : characters.length
+            ? "Put the prop in a character's hand so it moves with them, e.g. a cup while Drinking."
+            : "Add a character to the scene to put this prop in their hand."}
+      </p>
+    </Section>
+  );
+}, sameFields<PropObject>(["id", "holderId", "holderHand", "z"]));
 
 const TextProperties = memo(function TextProperties({ obj }: { obj: TextObject }) {
   const edit = (recipe: (o: TextObject) => void) => useEditor.getState().mutateObject(obj.id, (o) => { if (o.type === "text") recipe(o); }, live);

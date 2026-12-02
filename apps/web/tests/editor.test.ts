@@ -2,9 +2,10 @@ import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { projectDuration } from "@toonstudio/animation-engine";
 import { ASSET_CATALOG } from "@toonstudio/character-assets";
-import { createProject, parseProject, validateReferences } from "@toonstudio/scene-schema";
+import { createProject, createScene, parseProject, validateReferences } from "@toonstudio/scene-schema";
 import { createSampleStory } from "@/features/editor/sample-story";
-import { makeCharacter, makeText } from "@/lib/factories";
+import { makeCharacter, makeProp, makeText } from "@/lib/factories";
+import { prepareObjectPaste } from "@/lib/timeline-edit";
 import { addKeyframe, removeKeyframe, setAnimatable } from "@/lib/keyframes";
 import { browserProjectService as projectService, ProjectValidationError } from "@/services/project-service";
 import { useEditor } from "@/stores/editor-store";
@@ -132,6 +133,25 @@ describe("editor store", () => {
     e().removeObject(boy.id);
     const text = e().project!.scenes[0].objects[0];
     expect(text.type === "text" && text.targetId).toBeNull();
+    expect(validateReferences(e().project!, ASSET_CATALOG)).toEqual([]);
+  });
+
+  it("keeps held props with their holder: copied scenes remap it, deleting the holder frees the prop", () => {
+    const e = useEditor.getState;
+    const boy = makeCharacter("schoolboy");
+    e().addObject(boy);
+    const cup = makeProp("cup", { holderId: boy.id });
+    e().addObject(cup);
+    e().duplicateScene(e().project!.scenes[0].id);
+    const copy = e().project!.scenes[1];
+    const copiedCup = copy.objects.find((o) => o.type === "prop")!;
+    expect(copiedCup.type === "prop" && copiedCup.holderId).toBe(copy.objects.find((o) => o.type === "character")!.id);
+    // Pasted into a scene without the holder, it stands on its own.
+    const pasted = prepareObjectPaste(cup, createScene({ duration: 5 }));
+    expect(pasted.type === "prop" && pasted.holderId).toBeNull();
+    e().removeObject(copiedCup.type === "prop" ? copiedCup.holderId! : "");
+    const freed = e().project!.scenes[1].objects.find((o) => o.type === "prop")!;
+    expect(freed.type === "prop" && freed.holderId).toBeNull();
     expect(validateReferences(e().project!, ASSET_CATALOG)).toEqual([]);
   });
 

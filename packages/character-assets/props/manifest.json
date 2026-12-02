@@ -75,5 +75,40 @@
     "file": "window.svg",
     "width": 300,
     "height": 300
+  },
+  {
+    "id": "cup",
+    "name": "Cup",
+    "file": "cup.svg",
+    "width": 80,
+    "height": 80
+  },
+  {
+    "id": "juice",
+    "name": "Juice",
+    "file": "juice.svg",
+    "width": 60,
+    "height": 100
+  },
+  {
+    "id": "apple",
+    "name": "Apple",
+    "file": "apple.svg",
+    "width": 70,
+    "height": 80
+  },
+  {
+    "id": "sandwich",
+    "name": "Sandwich",
+    "file": "sandwich.svg",
+    "width": 110,
+    "height": 80
+  },
+  {
+    "id": "meal",
+    "name": "Meal",
+    "file": "meal.svg",
+    "width": 170,
+    "height": 90
   }
 ]

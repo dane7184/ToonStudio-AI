@@ -49,6 +49,7 @@ describe("scene schema validation", () => {
           { id: "p1", type: "prop", name: "P", propId: "spaceship", x: 0.5, y: 0.8 },
           { id: "t1", type: "text", name: "T", text: "hi", x: 0.5, y: 0.2, targetId: "nobody" },
           { id: "t1", type: "text", name: "T2", text: "dup", x: 0.5, y: 0.2 },
+          { id: "p2", type: "prop", name: "Held", propId: "chair", x: 0.5, y: 0.8, holderId: "p1" },
         ],
         [{ id: "a1", kind: "voice", name: "line", src: "../../etc/passwd", start: 0, duration: 1, characterObjectId: "ghost" }],
       ),
@@ -59,6 +60,8 @@ describe("scene schema validation", () => {
     expect(issues).toContain('unknown character "dragon"');
     expect(issues).toContain('unknown prop "spaceship"');
     expect(issues).toContain('unknown target object "nobody"');
+    // A prop can only be held by a character.
+    expect(issues).toContain('unknown holder character "p1"');
     expect(issues).toContain('duplicate object id "t1"');
     expect(issues).toContain('unknown object "ghost"');
     expect(issues).toContain("asset references must be relative");

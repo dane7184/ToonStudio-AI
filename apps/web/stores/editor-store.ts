@@ -192,7 +192,10 @@ export const useEditor = create<EditorState>((set, get) => ({
   removeObject(id) {
     get().mutateScene((scene) => {
       scene.objects = scene.objects.filter((o) => o.id !== id);
-      for (const o of scene.objects) if (o.type === "text" && o.targetId === id) o.targetId = null;
+      for (const o of scene.objects) {
+        if (o.type === "text" && o.targetId === id) o.targetId = null;
+        if (o.type === "prop" && o.holderId === id) o.holderId = null;
+      }
       for (const a of scene.audio) if (a.characterObjectId === id) a.characterObjectId = null;
     });
   },
@@ -267,6 +270,7 @@ export const useEditor = create<EditorState>((set, get) => ({
       }
       for (const o of copy.objects) {
         if (o.type === "text" && o.targetId) o.targetId = map.get(o.targetId) ?? null;
+        if (o.type === "prop" && o.holderId) o.holderId = map.get(o.holderId) ?? null;
         if (o.type === "character") {
           o.animations.forEach((a) => (a.id = newId("anim")));
           o.expressions.forEach((e) => (e.id = newId("expr")));

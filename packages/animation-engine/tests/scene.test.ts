@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { getCharacter } from "@toonstudio/character-assets";
-import { characterObjectSchema, createProject, createScene, textObjectSchema, type Project } from "@toonstudio/scene-schema";
+import { characterObjectSchema, createProject, createScene, propObjectSchema, textObjectSchema, type Project } from "@toonstudio/scene-schema";
 import {
   apply,
   cameraAt,
   cameraMatrix,
   characterRootMatrix,
+  characterInputFor,
   drawOrder,
+  evaluateCharacter,
+  heldPropTransform,
   isObjectVisible,
+  isSceneObjectVisible,
   locate,
   objectTransformAt,
   projectDuration,
@@ -137,6 +141,71 @@ describe("characters on stage", () => {
     const flipped = characterRootMatrix({ ...o, flipX: true }, objectTransformAt(o, 0), rig, stage);
     expect(apply(flipped, 10, 0).x).toBeLessThan(270);
     expect(apply(m, 10, 0).x).toBeGreaterThan(270);
+  });
+});
+
+describe("held props", () => {
+  const stage = { width: 1080, height: 1920 };
+  const cup = (patch: Record<string, unknown> = {}) =>
+    propObjectSchema.parse({ id: "cup", type: "prop", name: "Cup", propId: "cup", x: 0.1, y: 0.1, holderId: "boy", ...patch });
+  const held = (scene: ReturnType<typeof createScene>, t: number) => heldPropTransform(scene, scene.objects[1] as ReturnType<typeof cup>, t, stage, getCharacter)!;
+  const px = (tr: { x: number; y: number }) => ({ x: tr.x * stage.width, y: tr.y * stage.height });
+
+  it("is free-standing without a holder, or when the holder is gone", () => {
+    const free = createScene({ duration: 6, objects: [boy(), cup({ holderId: null })] });
+    expect(heldPropTransform(free, free.objects[1] as never, 1, stage, getCharacter)).toBeNull();
+    const orphan = createScene({ duration: 6, objects: [cup({ holderId: "nobody" })] });
+    expect(heldPropTransform(orphan, orphan.objects[0] as never, 1, stage, getCharacter)).toBeNull();
+  });
+
+  it("sits in the chosen hand and follows it through a clip", () => {
+    const rig = getCharacter("schoolboy")!;
+    const scene = createScene({ duration: 6, objects: [boy({ animation: "drinking" }), cup()] });
+    const b = scene.objects[0] as ReturnType<typeof boy>;
+    const frameAt = (t: number) => evaluateCharacter(rig, characterInputFor(scene, b, t), characterRootMatrix(b, objectTransformAt(b, t), rig, stage));
+    const low = px(held(scene, 0));
+    const sip = px(held(scene, 1.5));
+    // In the palm: just beyond the wrist joint, nowhere near the prop's own (unused) position.
+    const wrist = apply(frameAt(0).world.handR, 0, 0);
+    expect(Math.hypot(low.x - wrist.x, low.y - wrist.y)).toBeLessThan(20);
+    expect(low.x).toBeGreaterThan(300);
+    // The sip lifts it to the face: well above where it rests, and above the neck joint.
+    expect(sip.y).toBeLessThan(low.y - 40);
+    expect(sip.y).toBeLessThan(apply(frameAt(1.5).world.neck, 0, 0).y + 5);
+    // It tips with the wrist while drinking, and is level again afterwards.
+    expect(held(scene, 1.9).rotation).toBeGreaterThan(20);
+    expect(held(scene, 2.8).rotation).toBeCloseTo(0, 5);
+    // The other hand is somewhere else.
+    const left = createScene({ duration: 6, objects: [boy({ animation: "drinking" }), cup({ holderHand: "left" })] });
+    expect(Math.abs(px(held(left, 1.5)).y - sip.y)).toBeGreaterThan(40);
+    // Deterministic.
+    expect(held(scene, 1.234)).toEqual(held(scene, 1.234));
+  });
+
+  it("moves, scales, flips and fades with its holder", () => {
+    const at = (boyPatch: Record<string, unknown>, cupPatch: Record<string, unknown> = {}) =>
+      held(createScene({ duration: 6, objects: [boy({ animation: "drinking", ...boyPatch }), cup(cupPatch)] }), 1.9);
+    const base = at({});
+    expect(at({ x: 0.7 }).x).toBeCloseTo(base.x + 0.2);
+    expect(at({ scale: 2, opacity: 0.5 }, { scale: 0.6, opacity: 0.5 })).toMatchObject({ scale: 1.2, opacity: 0.25 });
+    expect(at({ rotation: 10 }, { rotation: 5 }).rotation).toBeCloseTo(base.rotation + 15);
+    const flipped = at({ flipX: true });
+    expect(flipped.x - 0.5).toBeCloseTo(0.5 - base.x);
+    expect(flipped.rotation).toBeCloseTo(-base.rotation);
+    // A walking holder carries it along a keyframed path.
+    const walk = createScene({ duration: 6, objects: [boy({ keyframes: [{ t: 0, x: 0.2 }, { t: 4, x: 0.8 }] }), cup()] });
+    expect(held(walk, 4).x - held(walk, 0).x).toBeCloseTo(0.6, 1);
+  });
+
+  it("is hidden whenever its holder is", () => {
+    const scene = createScene({ duration: 6, objects: [boy({ start: 2, end: 4 }), cup()] });
+    const c = scene.objects[1];
+    expect(isSceneObjectVisible(scene, c, 1)).toBe(false);
+    expect(isSceneObjectVisible(scene, c, 3)).toBe(true);
+    expect(isSceneObjectVisible(scene, c, 5)).toBe(false);
+    expect(isSceneObjectVisible(scene, scene.objects[0], 3)).toBe(true);
+    const own = createScene({ duration: 6, objects: [boy(), cup({ start: 2 })] });
+    expect(isSceneObjectVisible(own, own.objects[1], 1)).toBe(false);
   });
 });
 

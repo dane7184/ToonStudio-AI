@@ -247,8 +247,8 @@ one-click sample story.
   feather crest or headwear. The turtle carries a shell, the elephant's mouth sits beside its
   trunk so speech stays visible, and the bird speaks with a beak that opens and shuts. Their fur,
   markings and clothes use the same colour controls as the people.
-- 17 keyframed clips: idle, walking, running, talking, sitting, standing, jumping, waving, thinking,
-  crying, laughing, dancing, pointing, clapping, sleeping, surprised, angry.
+- 19 keyframed clips: idle, walking, running, talking, sitting, standing, jumping, waving, thinking,
+  crying, laughing, dancing, pointing, clapping, sleeping, surprised, angry, eating, drinking.
 - Automatic blinking, breathing, head sway, cross-fades between clips, clip speed and looping,
   nine expressions, movement paths through keyframes, horizontal flip, automatic foot planting.
 - Mouth shapes for all nine Rhubarb visemes (A-H, X) plus expression mouths. Until audio exists, a
@@ -257,8 +257,13 @@ one-click sample story.
   the same timestamp, with no clocks or hidden state. Playback does not go through React state.
 
 **Assets** (`packages/character-assets`): 12 backgrounds (classroom, school, bedroom, living room,
-office, street, village, city, park, hospital, restaurant, library) and 11 props (chair, table,
-laptop, computer, mobile phone, books, school bag, car, tree, door, window), all original SVG.
+office, street, village, city, park, hospital, restaurant, library) and 16 props (chair, table,
+laptop, computer, mobile phone, books, school bag, car, tree, door, window, cup, juice, apple,
+sandwich, meal), all original SVG.
+
+A prop can be put in a character's hand (Properties > Held by): it then follows that hand through
+every clip, scales, flips and fades with the character, tips with the wrist (a cup while drinking)
+and is hidden whenever its holder is.
 
 ### Keyboard shortcuts
 

@@ -203,7 +203,7 @@ describe("animation interpolation", () => {
   });
 
   it("provides every required clip and loops seamlessly", () => {
-    const required = ["idle", "walking", "running", "talking", "sitting", "standing", "jumping", "waving", "thinking", "crying", "laughing", "dancing", "pointing", "clapping", "sleeping", "surprised", "angry"];
+    const required = ["idle", "walking", "running", "talking", "sitting", "standing", "jumping", "waving", "thinking", "crying", "laughing", "dancing", "pointing", "clapping", "sleeping", "surprised", "angry", "eating", "drinking"];
     expect(Object.keys(CLIPS).sort()).toEqual([...required].sort());
     for (const c of Object.values(CLIPS)) {
       if (!c.loop) continue;

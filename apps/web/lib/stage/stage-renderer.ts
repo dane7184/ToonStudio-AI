@@ -17,7 +17,9 @@ import {
   compose,
   drawOrder,
   evaluateCharacter,
-  isObjectVisible,
+  heldPropTransform,
+  holderOf,
+  isSceneObjectVisible,
   locate,
   mergePalette,
   multiply,
@@ -126,10 +128,13 @@ class PropNode implements Node {
     this.container.addChild(this.sprite);
   }
 
-  update(obj: SceneObject, _scene: Scene, t: number, layer: SceneLayer): void {
+  update(obj: SceneObject, scene: Scene, t: number, layer: SceneLayer): void {
     const o = obj as PropObject;
     const stage = layer.stage;
-    const tr = objectTransformAt(o, t);
+    // A held prop is centred on its holder's palm; a free one stands on its x / y.
+    const held = heldPropTransform(scene, o, t, stage, getCharacter);
+    const tr = held ?? objectTransformAt(o, t);
+    this.sprite.anchor.set(0.5, held ? 0.5 : 1);
     const art = stage.height / ART_REFERENCE_HEIGHT;
     let texture: Texture | null = null;
     let w = 200;
@@ -158,12 +163,14 @@ class PropNode implements Node {
       if (this.sprite.texture !== texture) this.sprite.texture = texture;
       this.sprite.width = width;
       this.sprite.height = height;
-      this.sprite.scale.x = Math.abs(this.sprite.scale.x) * (o.flipX ? -1 : 1);
+      // A held prop mirrors with its holder, like everything else they wear or carry.
+      const flip = o.flipX !== (held !== null && (holderOf(scene, o)?.flipX ?? false));
+      this.sprite.scale.x = Math.abs(this.sprite.scale.x) * (flip ? -1 : 1);
     }
     this.container.position.set(tr.x * stage.width, tr.y * stage.height);
     this.container.angle = tr.rotation;
     this.container.alpha = tr.opacity;
-    const centre = apply(compose({ x: tr.x * stage.width, y: tr.y * stage.height, rotation: tr.rotation, scaleX: 1, scaleY: 1 }), 0, -height / 2);
+    const centre = apply(compose({ x: tr.x * stage.width, y: tr.y * stage.height, rotation: tr.rotation, scaleX: 1, scaleY: 1 }), 0, held ? 0 : -height / 2);
     this.box = { cx: centre.x, cy: centre.y, width, height, rotation: tr.rotation };
   }
 
@@ -385,7 +392,7 @@ class SceneLayer {
         this.nodes.set(obj.id, entry);
         this.world.addChild(node.container);
       }
-      const visible = isObjectVisible(obj, t, scene.duration);
+      const visible = isSceneObjectVisible(scene, obj, t);
       entry.node.container.visible = visible;
       // Text keeps a stable order above the cast unless z says otherwise.
       entry.node.container.zIndex = ordered.indexOf(obj);

@@ -33,6 +33,8 @@ export const ANIMATION_IDS = [
   "sleeping",
   "surprised",
   "angry",
+  "eating",
+  "drinking",
 ] as const;
 export const animationIdSchema = z.enum(ANIMATION_IDS);
 export type AnimationId = z.infer<typeof animationIdSchema>;
@@ -138,6 +140,9 @@ export const characterObjectSchema = z.object({
 });
 export type CharacterObject = z.infer<typeof characterObjectSchema>;
 
+export const HOLDER_HANDS = ["right", "left"] as const;
+export type HolderHand = (typeof HOLDER_HANDS)[number];
+
 export const propObjectSchema = z.object({
   ...baseObject,
   type: z.literal("prop"),
@@ -146,6 +151,14 @@ export const propObjectSchema = z.object({
   /** Relative asset reference for imported SVG/PNG/JPEG. */
   src: z.string().max(400).nullable().default(null),
   flipX: z.boolean().default(false),
+  /**
+   * Character object holding this prop. While set, the prop follows that
+   * character's hand: x / y are ignored, scale and rotation are relative to
+   * the holder (see animation-engine heldPropTransform).
+   */
+  holderId: id.nullable().default(null),
+  /** Which hand holds it: screen right / left of the unflipped character. */
+  holderHand: z.enum(HOLDER_HANDS).default("right"),
 });
 export type PropObject = z.infer<typeof propObjectSchema>;
 
@@ -293,6 +306,8 @@ export function validateReferences(project: Project, catalog: AssetCatalog): Val
     scene.objects.forEach((o, oi) => {
       if (o.type === "text" && o.targetId && !ids.has(o.targetId))
         issues.push({ path: `${p}.objects.${oi}.targetId`, message: `unknown target object "${o.targetId}"` });
+      if (o.type === "prop" && o.holderId && !scene.objects.some((c) => c.id === o.holderId && c.type === "character"))
+        issues.push({ path: `${p}.objects.${oi}.holderId`, message: `unknown holder character "${o.holderId}"` });
     });
     scene.audio.forEach((a, ai) => {
       if (a.characterObjectId && !ids.has(a.characterObjectId))

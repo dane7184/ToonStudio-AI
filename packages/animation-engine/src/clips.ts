@@ -246,10 +246,43 @@ const angry = clip("angry", "Angry", "emotion", 1.2, true, {
   legUpperR: { scaleY: keys([0, 1], [0.15, 0.86], [0.3, 1], [1.2, 1]) },
 }, "angry");
 
+// Eating: the R hand carries a bite from chest height to the mouth, then the
+// head bobs through three chews while the hand comes back down.
+const EAT = 2.4;
+const eating = clip("eating", "Eating", "gesture", EAT, true, {
+  armUpperR: { rotation: keys([0, 8], [0.5, 14, "power2.out"], [1, 14], [1.5, 8], [EAT, 8]) },
+  armLowerR: { rotation: keys([0, 96], [0.5, 158, "power2.out"], [1, 158], [1.5, 96], [EAT, 96]) },
+  handR: { rotation: keys([0, 0], [0.5, 12], [1, 12], [1.5, 0], [EAT, 0]) },
+  armUpperL: { rotation: hold(-4) },
+  armLowerL: { rotation: hold(-78) },
+  head: {
+    rotation: keys([0, 0], [0.5, -5], [1, -5], [1.5, 0], [EAT, 0]),
+    y: keys([0, 0], [0.5, 2], [1, 2], [1.2, 0], [1.4, 2.5], [1.6, 0], [1.8, 2.5], [2, 0], [2.2, 2], [EAT, 0]),
+  },
+  torso: { rotation: keys([0, 0], [0.5, -1.5], [1, -1.5], [1.5, 0], [EAT, 0]) },
+}, "happy");
+
+// Drinking: lift the cup hand to the mouth, tip hand and head back for a long
+// sip (the torso swells with each gulp), then lower it again.
+const DRINK = 3;
+const drinking = clip("drinking", "Drinking", "gesture", DRINK, true, {
+  armUpperR: { rotation: keys([0, 8], [0.6, 18, "power2.out"], [1.9, 24], [2.5, 8], [DRINK, 8]) },
+  armLowerR: { rotation: keys([0, 96], [0.6, 156, "power2.out"], [1.9, 162], [2.5, 96], [DRINK, 96]) },
+  handR: { rotation: keys([0, 0], [0.6, 16], [1.9, 30], [2.5, 0], [DRINK, 0]) },
+  armUpperL: { rotation: hold(6) },
+  armLowerL: { rotation: hold(-6) },
+  head: {
+    rotation: keys([0, 0], [0.6, 3], [1.9, 9], [2.5, 0], [DRINK, 0]),
+    y: keys([0, 0], [0.6, -1], [1.9, -3], [2.5, 0], [DRINK, 0]),
+  },
+  torso: { scaleY: keys([0, 1], [0.7, 1], [1, 1.02], [1.3, 1], [1.6, 1.02], [1.9, 1], [DRINK, 1]) },
+});
+
 export const CLIPS: Record<string, AnimationClip> = Object.fromEntries(
   [
     idle, walking, running, talking, sitting, standing, jumping, waving, thinking,
     crying, laughing, dancing, pointing, clapping, sleeping, surprised, angry,
+    eating, drinking,
   ].map((c) => [c.id, c]),
 );
 
