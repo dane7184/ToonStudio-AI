@@ -96,6 +96,8 @@ afterwards and need nothing from the exporter)
   edit (at most one every five minutes, the last 20) can be listed and restored, and the current
   state can be kept as a version on request. Restoring first keeps what you had, so a restore can
   be undone. If a restored version uses media that has since been deleted, the editor says so.
+  If the editor stops with an error on a project, the error screen offers the same versions, so a
+  project the editor can no longer open can be taken back to one that it can.
 - **Back up everything** (Settings): one .zip with every project (document, audio, images,
   versions) and the settings, optionally with the exported videos. **Restore** reads such a file:
   projects that already exist are kept or replaced, as chosen; a replaced project keeps its

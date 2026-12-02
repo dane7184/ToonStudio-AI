@@ -13,7 +13,7 @@ export function errorMessage(error: unknown): string {
 }
 
 /** Shown by the error boundaries (app/error.tsx, app/studio/[id]/error.tsx) in place of a page that crashed. */
-export function ErrorScreen({ error, retry, title, children }: { error: unknown; retry: () => void; title: string; children: React.ReactNode }) {
+export function ErrorScreen({ error, retry, title, children, extra }: { error: unknown; retry: () => void; title: string; children: React.ReactNode; extra?: React.ReactNode }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -34,6 +34,7 @@ export function ErrorScreen({ error, retry, title, children }: { error: unknown;
           Back to projects
         </Link>
       </div>
+      {extra}
       {message ? (
         <details className="max-w-xl text-left text-xs text-muted-foreground">
           <summary className="cursor-pointer text-center">Technical details</summary>
