@@ -1,6 +1,6 @@
 /**
  * Dev smoke run against a running dev server:
- *   npx tsx scripts/dev/smoke.ts <outDir> [baseUrl]
+ *   npx tsx scripts/dev/smoke.ts <outDir> [baseUrl] [apiUrl]
  * Opens the dashboard, creates the sample story, exercises the studio and
  * writes screenshots. Prints every console error / page error it sees.
  */
@@ -10,11 +10,15 @@ import { chromium } from "playwright-core";
 
 const outDir = process.argv[2] ?? "smoke-out";
 const base = process.argv[3] ?? "http://localhost:3210";
+const apiBase = process.argv[4] ?? "http://127.0.0.1:8000";
+const APP_API = "http://127.0.0.1:8000";
 mkdirSync(outDir, { recursive: true });
 
 async function main() {
   const browser = await chromium.launch({ channel: "msedge", headless: true, args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  // The app calls the API on port 8000; a different API given on the command line is reached by rerouting.
+  if (apiBase !== APP_API) await page.route(`${APP_API}/**`, (route) => route.continue({ url: route.request().url().replace(APP_API, apiBase) }));
   const problems: string[] = [];
   page.on("console", (m) => {
     if (m.type() === "error") problems.push(`console: ${m.text()}`);
@@ -144,6 +148,7 @@ async function main() {
   // Add a scene, then confirm everything survives a reload.
   await page.locator("nav[aria-label='Asset panels'] button", { hasText: "Scenes" }).click();
   await page.getByRole("button", { name: "Add scene" }).click();
+  await page.getByRole("menuitem").first().click(); // "Add scene" is a menu of templates; the first one is the blank scene
   await page.waitForTimeout(300);
   await page.keyboard.press("Control+s");
   await page.waitForTimeout(2500);

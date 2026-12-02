@@ -10,6 +10,7 @@ import { chromium } from "playwright-core";
 const outDir = process.argv[2] ?? "e2e-output";
 const base = process.argv[3] ?? "http://localhost:3000";
 const apiBase = process.argv[4] ?? "http://127.0.0.1:8000";
+const APP_API = "http://127.0.0.1:8000";
 mkdirSync(outDir, { recursive: true });
 
 /** One second of a 440 Hz tone as a 16-bit mono WAV. */
@@ -39,6 +40,8 @@ async function main() {
     args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
   });
   const context = await browser.newContext({ viewport: { width: 1600, height: 900 }, permissions: ["microphone"] });
+  // The app calls the API on port 8000; a different API given on the command line is reached by rerouting.
+  if (apiBase !== APP_API) await context.route(`${APP_API}/**`, (route) => route.continue({ url: route.request().url().replace(APP_API, apiBase) }));
   const page = await context.newPage();
   const problems: string[] = [];
   page.on("console", (m) => {
