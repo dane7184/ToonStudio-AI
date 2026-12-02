@@ -59,8 +59,8 @@ describe("matrix math", () => {
 });
 
 describe("character rig transformations", () => {
-  it("ships fourteen valid rigs with all required layers", () => {
-    expect(CHARACTERS.map((c) => c.id).sort()).toEqual(["bird", "cat", "dog", "elephant", "lion", "monkey", "office-worker", "rabbit", "schoolboy", "schoolgirl", "teacher", "turtle", "young-man", "young-woman"]);
+  it("ships fifteen valid rigs with all required layers", () => {
+    expect(CHARACTERS.map((c) => c.id).sort()).toEqual(["bird", "cat", "dog", "elephant", "grandma", "lion", "monkey", "office-worker", "rabbit", "schoolboy", "schoolgirl", "teacher", "turtle", "young-man", "young-woman"]);
     for (const c of CHARACTERS) {
       expect(validateRig(c)).toEqual([]);
       const bones = new Set(c.bones.map((b) => b.id));

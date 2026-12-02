@@ -240,9 +240,9 @@ one-click sample story.
   collapsible and resizable panels, dark and light theme.
 
 **Animation engine** (`packages/animation-engine`, pure TypeScript, no DOM)
-- JSON rig format with bone hierarchy, joint pivots and layer ordering. Fourteen original
-  characters, each 42-47 SVG layers: six people (young man, young woman, schoolboy, schoolgirl,
-  teacher, office worker) and eight animals (rabbit, dog, cat, turtle, lion, elephant, monkey,
+- JSON rig format with bone hierarchy, joint pivots and layer ordering. Fifteen original
+  characters, each 42-47 SVG layers: seven people (young man, young woman, schoolboy, schoolgirl,
+  teacher, office worker, grandma) and eight animals (rabbit, dog, cat, turtle, lion, elephant, monkey,
   bird). The animals are upright cartoon characters on the same skeleton, so every clip,
   expression and mouth shape works on them. Each has its own head, ears and tail (the tail sways
   through an extra `tail` bone) and three head styles in place of hairstyles: ears, a mane, a
@@ -258,10 +258,10 @@ one-click sample story.
 - Deterministic: `evaluateCharacter(rig, input)` and the scene functions return the same frame for
   the same timestamp, with no clocks or hidden state. Playback does not go through React state.
 
-**Assets** (`packages/character-assets`): 12 backgrounds (classroom, school, bedroom, living room,
-office, street, village, city, park, hospital, restaurant, library) and 16 props (chair, table,
-laptop, computer, mobile phone, books, school bag, car, tree, door, window, cup, juice, apple,
-sandwich, meal), all original SVG.
+**Assets** (`packages/character-assets`): 13 backgrounds (classroom, school, bedroom, living room,
+office, street, village, city, park, hospital, restaurant, library, country road) and 22 props
+(chair, table, laptop, computer, mobile phone, books, school bag, car, tree, door, window, cup,
+juice, apple, sandwich, meal, banana, banana peel, three baskets, bush), all original SVG.
 
 A prop can be put in a character's hand (Properties > Held by): it then follows that hand through
 every clip, scales, flips and fades with the character, tips with the wrist (a cup while drinking)
