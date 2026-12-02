@@ -162,6 +162,40 @@ def test_failures_are_reported_and_can_be_retried(client, data_dir: Path, worker
     assert done["status"] == "completed" and done["attempts"] == 2 and done["error"] is None and len(done["warnings"]) == 1
 
 
+def test_a_render_that_stops_reporting_is_stopped_and_frees_the_queue(client, data_dir: Path, worker, monkeypatch):
+    create(client)
+    monkeypatch.setattr(render_service, "_stall_timeout", lambda: 1.0)
+    worker.mode = "slow"  # reports progress once, then stays silent for a minute
+    hung = start(client)
+    waiting = start(client)  # RENDER_CONCURRENCY is 1: this one can only start once the first is stopped
+    began = time.monotonic()
+    failed = wait_for(client, hung["id"], "failed", "completed", "cancelled")
+    assert failed["status"] == "failed" and "stopped responding" in failed["error"] and failed["export"] is None
+    assert time.monotonic() - began < 15  # stopped by the watchdog, not by the worker's own 60 s
+    assert list((data_dir / "exports").rglob("*.part.*")) == []
+
+    # The queue moves on, and the stopped job can be rendered again.
+    wait_for(client, waiting["id"], "running", "failed")
+    data(client.post(f"{API}/render/jobs/{waiting['id']}/cancel"))
+    monkeypatch.setattr(render_service, "_stall_timeout", lambda: 60.0)
+    worker.mode = "ok"
+    deadline = time.monotonic() + 15
+    while True:
+        resp = client.post(f"{API}/render/jobs/{hung['id']}/retry")
+        if resp.status_code != 409:  # 409 still_stopping while the first attempt is cleaned up
+            break
+        assert time.monotonic() < deadline
+        time.sleep(0.05)
+    assert data(resp)["job"]["attempts"] == 2
+    assert wait_for(client, hung["id"], "completed", "failed")["status"] == "completed"
+
+
+def test_the_stall_timeout_setting_has_sane_limits():
+    assert Settings(_env_file=None).render_stall_timeout_seconds == 180
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, render_stall_timeout_seconds=1)
+
+
 def test_jobs_wait_their_turn_and_can_be_cancelled_in_the_queue(client, data_dir: Path, worker):
     create(client)
     worker.mode = "slow"

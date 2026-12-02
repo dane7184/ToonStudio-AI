@@ -123,6 +123,11 @@ class _Manager:
 manager = _Manager()
 
 
+def _stall_timeout() -> float:
+    """Seconds of silence from the worker after which a render counts as hung."""
+    return float(ctx().settings.render_stall_timeout_seconds)
+
+
 def _kill_tree(process: subprocess.Popen[bytes]) -> None:
     """Stop the worker and everything it started (the headless browser, FFmpeg)."""
     if process.poll() is not None:
@@ -453,34 +458,54 @@ def _run(job_id: str) -> None:
         if cancelled:  # cancelled in the instant between "running" and the process starting
             _kill_tree(process)
 
+        # Watchdog: the worker writes a line for every stage and frame, so a long silence means it
+        # hangs (a stuck browser or FFmpeg). Stop it then, or it would hold the queue for ever.
+        limit = _stall_timeout()
+        last_line = [time.monotonic()]
+        finished = threading.Event()
+        stalled = threading.Event()
+
+        def watch() -> None:
+            while not finished.wait(min(1.0, limit / 4)):
+                if time.monotonic() - last_line[0] > limit:
+                    stalled.set()
+                    _kill_tree(process)
+                    return
+
+        threading.Thread(target=watch, name=f"render-watchdog-{job_id}", daemon=True).start()
+
         last_write = 0.0
         assert process.stdout is not None
-        for raw in process.stdout:
-            try:
-                message = json.loads(raw)
-            except ValueError:
-                continue
-            if not isinstance(message, dict):
-                continue
-            kind = message.get("type")
-            if kind == "progress":
-                now = time.monotonic()
-                if now - last_write < PROGRESS_WRITE_INTERVAL:
+        try:
+            for raw in process.stdout:
+                last_line[0] = time.monotonic()
+                try:
+                    message = json.loads(raw)
+                except ValueError:
                     continue
-                last_write = now
-                with c.db.session() as s:
-                    row = s.get(RenderJob, job_id)
-                    if row is not None and row.status == "running":
-                        row.progress = max(0.0, min(1.0, float(message.get("progress") or 0)))
-                        row.stage = str(message.get("stage") or "")[:30]
-                        row.detail_json = json.dumps({"frame": int(message.get("frame") or 0), "frames": int(message.get("frames") or 0)})
-                        row.updated_at = utcnow()
-            elif kind == "done":
-                result = message
-            elif kind == "error":
-                error = str(message.get("message") or "The export failed.")[:1000]
-                log.warning("render %s failed: %s\n%s", job_id, error, str(message.get("detail") or "")[:2000])
-        code = process.wait()
+                if not isinstance(message, dict):
+                    continue
+                kind = message.get("type")
+                if kind == "progress":
+                    now = time.monotonic()
+                    if now - last_write < PROGRESS_WRITE_INTERVAL:
+                        continue
+                    last_write = now
+                    with c.db.session() as s:
+                        row = s.get(RenderJob, job_id)
+                        if row is not None and row.status == "running":
+                            row.progress = max(0.0, min(1.0, float(message.get("progress") or 0)))
+                            row.stage = str(message.get("stage") or "")[:30]
+                            row.detail_json = json.dumps({"frame": int(message.get("frame") or 0), "frames": int(message.get("frames") or 0)})
+                            row.updated_at = utcnow()
+                elif kind == "done":
+                    result = message
+                elif kind == "error":
+                    error = str(message.get("message") or "The export failed.")[:1000]
+                    log.warning("render %s failed: %s\n%s", job_id, error, str(message.get("detail") or "")[:2000])
+            code = process.wait()
+        finally:
+            finished.set()
 
     with manager.lock:
         cancelled = job_id in manager.cancelled
@@ -488,6 +513,11 @@ def _run(job_id: str) -> None:
         partial.unlink(missing_ok=True)
         _update(job_id, status="cancelled", error=None)
         log.info("render %s cancelled after %.1fs", job_id, time.monotonic() - started)
+        return
+    if stalled.is_set() and result is None:
+        partial.unlink(missing_ok=True)
+        _update(job_id, status="failed", error=f"The export stopped responding: nothing happened for {round(limit)} seconds, so it was stopped. Retry to render it again.")
+        log.warning("render %s stalled and was stopped after %.1fs", job_id, time.monotonic() - started)
         return
     if result is None or code != 0 or not partial.is_file():
         partial.unlink(missing_ok=True)

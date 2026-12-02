@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     rhubarb_path: str = "rhubarb"
 
     render_concurrency: int = Field(default=1, ge=1, le=4)
+    # A render whose worker reports nothing for this long is stopped and marked failed.
+    render_stall_timeout_seconds: float = Field(default=180, ge=30, le=3600)
     default_fps: int = 30
     default_width: int = 720
     default_height: int = 1280

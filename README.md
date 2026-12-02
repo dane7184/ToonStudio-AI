@@ -353,8 +353,10 @@ only reference asset ids that exist.
   export with the sound on, and none was uploaded to Reels, TikTok or Shorts.
 - **Text in an export uses the fonts of the machine that renders it** (Segoe UI on Windows), as in
   the editor. Software rendering (no usable GPU) is implemented but was not exercised.
-- **A render that hangs is not timed out by the server.** Remotion gives up on a frame that does
-  not finish in 30 seconds; beyond that, use Cancel.
+- **A render that hangs is stopped after three minutes of silence.** Remotion gives up on a frame
+  that does not finish in 30 seconds; if the renderer reports nothing at all for
+  `RENDER_STALL_TIMEOUT_SECONDS` (180), the server stops it, marks the export failed and moves on
+  to the next one. There is no limit on the total time of a render that keeps making progress.
 - **WebM uses VP8**, which every browser plays; VP9 would be smaller but far slower to encode here.
 - **Story generation was not run against a real Ollama.** Ollama is not installed on the
   development machine. The client was tested against a local stand-in that speaks Ollama's chat
