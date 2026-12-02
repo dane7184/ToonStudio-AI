@@ -6,6 +6,7 @@ import rig_schoolboy from "../../characters/schoolboy.rig.json";
 import rig_schoolgirl from "../../characters/schoolgirl.rig.json";
 import rig_teacher from "../../characters/teacher.rig.json";
 import rig_office_worker from "../../characters/office-worker.rig.json";
+import rig_grandma from "../../characters/grandma.rig.json";
 import rig_rabbit from "../../characters/rabbit.rig.json";
 import rig_dog from "../../characters/dog.rig.json";
 import rig_cat from "../../characters/cat.rig.json";
@@ -15,4 +16,4 @@ import rig_elephant from "../../characters/elephant.rig.json";
 import rig_monkey from "../../characters/monkey.rig.json";
 import rig_bird from "../../characters/bird.rig.json";
 
-export const CHARACTER_RIGS = [rig_young_man, rig_young_woman, rig_schoolboy, rig_schoolgirl, rig_teacher, rig_office_worker, rig_rabbit, rig_dog, rig_cat, rig_turtle, rig_lion, rig_elephant, rig_monkey, rig_bird] as unknown as CharacterRig[];
+export const CHARACTER_RIGS = [rig_young_man, rig_young_woman, rig_schoolboy, rig_schoolgirl, rig_teacher, rig_office_worker, rig_grandma, rig_rabbit, rig_dog, rig_cat, rig_turtle, rig_lion, rig_elephant, rig_monkey, rig_bird] as unknown as CharacterRig[];

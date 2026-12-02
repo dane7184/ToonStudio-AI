@@ -82,5 +82,12 @@
     "file": "library.svg",
     "category": "indoor",
     "floorY": 0.694
+  },
+  {
+    "id": "country-road",
+    "name": "Country Road",
+    "file": "country-road.svg",
+    "category": "outdoor",
+    "floorY": 0.86
   }
 ]

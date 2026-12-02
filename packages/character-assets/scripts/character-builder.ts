@@ -18,13 +18,15 @@ export interface CharacterSpec {
   arm: { upper: number; lower: number; w: number; hand: number };
   leg: { upper: number; lower: number; w: number; gap: number; foot: number };
   outfit: {
-    top: "tee" | "blouse" | "shirtTie" | "sailor" | "cardigan" | "suit" | "plastron" | "belly";
+    top: "tee" | "blouse" | "shirtTie" | "sailor" | "cardigan" | "suit" | "plastron" | "belly" | "krama";
     sleeves: "short" | "long" | "none";
     bottom: "pants" | "shorts" | "skirt";
     skirtLength?: number;
+    /** A woven band in the accent colour along the hem of a skirt (a sampot). */
+    skirtHem?: boolean;
     socks?: boolean;
   };
-  face: { lashes?: boolean; blush?: boolean; glasses?: boolean; freckles?: boolean };
+  face: { lashes?: boolean; blush?: boolean; glasses?: boolean; freckles?: boolean; wrinkles?: boolean };
   hairStyles: HairStyleId[];
   /**
    * Animal characters: upright cartoon animals on the same skeleton as the
@@ -41,7 +43,7 @@ type AnimalStyleId =
   | "upright" | "lop" | "bent" | "floppy" | "perky" | "patch" | "pointed" | "tufted" | "striped" | "plain" | "cap" | "bow"
   | "mane" | "cub" | "crown" | "big" | "small" | "flower" | "round" | "tufty" | "crest" | "smooth";
 
-export type HairStyleId = "short" | "swoop" | "spiky" | "bowl" | "long" | "bob" | "ponytail" | "pigtails" | "bun" | AnimalStyleId;
+export type HairStyleId = "short" | "swoop" | "spiky" | "bowl" | "long" | "bob" | "ponytail" | "pigtails" | "bun" | "headscarf" | AnimalStyleId;
 const HAIR_NAMES: Record<HairStyleId, string> = {
   upright: "Upright ears",
   lop: "Lop ears",
@@ -74,6 +76,7 @@ const HAIR_NAMES: Record<HairStyleId, string> = {
   ponytail: "Ponytail",
   pigtails: "Pigtails",
   bun: "Bun",
+  headscarf: "Krama headscarf",
 };
 
 const n = (v: number) => (Math.round(v * 10) / 10).toString();
@@ -342,6 +345,21 @@ function hairArt(style: HairStyleId, hw: number, h: number): HairArt {
       const bun = s`<circle cx="0" cy="${-1.06 * h}" r="${0.2 * h}" fill="{{hair}}" ${S3}/><path d="M ${-0.1 * h} ${-1.12 * h} Q 0 ${-1.2 * h} ${0.1 * h} ${-1.12 * h}" fill="none" stroke="{{hair-light}}" stroke-width="3" stroke-linecap="round"/>`;
       return { front: `<path d="${d}" ${fill}/>${shine}`, back: bun };
     }
+    case "headscarf": {
+      // A krama (checked cotton scarf) wrapped over the hair and knotted at the side.
+      const d =
+        arc(yS) +
+        s` L ${hw - 6} ${yS} C ${hw - 4} ${-0.66 * h} ${hw * 0.5} ${-0.8 * h} 0 ${-0.84 * h} C ${-hw * 0.5} ${-0.8 * h} ${-hw + 4} ${-0.66 * h} ${-hw + 6} ${yS} Z`;
+      let checks = s`<path d="M ${-hw * 0.84} ${-0.7 * h} Q 0 ${-1.12 * h} ${hw * 0.84} ${-0.7 * h}" fill="none" stroke="${WHITE}" stroke-width="3.5" opacity="0.9"/>`;
+      for (const k of [-0.62, -0.32, 0, 0.32, 0.62])
+        checks += s`<path d="M ${hw * k * 0.86} ${(-0.86 + Math.abs(k) * 0.14) * h} L ${hw * k * 1.02} ${(-0.985 + Math.abs(k) * 0.2) * h}" fill="none" stroke="${WHITE}" stroke-width="3.5" opacity="0.9" stroke-linecap="round"/>`;
+      const kx = hw - 2;
+      const ky = -0.56 * h;
+      const knot =
+        s`<path d="M ${kx} ${ky} q 22 -4 26 14 q -16 4 -26 -14 Z" fill="{{accent}}" ${S25}/><path d="M ${kx} ${ky} q 12 14 4 30 q -12 -10 -4 -30 Z" fill="{{accent}}" ${S25}/>` +
+        s`<circle cx="${kx}" cy="${ky}" r="6" fill="{{accent-dark}}" ${S25}/>`;
+      return { front: `<path d="${d}" fill="{{accent}}" ${S3}/>${checks}${knot}` };
+    }
   }
 }
 
@@ -500,6 +518,20 @@ function torsoArt(spec: CharacterSpec): string {
       for (let i = 0; i < 3; i++) out += s`<circle cx="${14 - i * 1.2}" cy="${top + h * (0.45 + i * 0.18)}" r="3" fill="{{accent}}" ${OL} stroke-width="1.6"/>`;
       out += s`<path d="M ${-sh * 0.7} ${top + h * 0.7} l ${sh * 0.36} 0 l 0 ${h * 0.16} l ${-sh * 0.36} 0 Z" fill="{{top-dark}}" ${OL} stroke-width="2"/>`;
       break;
+    case "krama": {
+      // A plain collarless blouse with a krama (checked scarf) worn across the body, over one shoulder.
+      out += neckline(14, 20);
+      const band = s`M ${-sh + 3} ${top + 15} L ${-sh + 25} ${top} L ${wa} ${-26} L ${wa - 20} 4 L ${wa - 40} 4 Z`;
+      out += `<path d="${band}" fill="{{accent}}" ${S25}/>`;
+      const x0 = -sh + 15, y0 = top + 9, x1 = wa - 19, y1 = -6;
+      out += s`<path d="M ${x0} ${y0} L ${x1} ${y1}" fill="none" stroke="${WHITE}" stroke-width="3" opacity="0.9"/>`;
+      for (let i = 1; i <= 6; i++) {
+        const t = i / 7;
+        const cx = x0 + (x1 - x0) * t, cy = y0 + (y1 - y0) * t;
+        out += s`<path d="M ${cx - 9} ${cy + 6} L ${cx + 9} ${cy - 6}" fill="none" stroke="${WHITE}" stroke-width="3" opacity="0.9" stroke-linecap="round"/>`;
+      }
+      break;
+    }
     case "belly": {
       // A feathered front: a lighter belly with a few feather marks.
       out += s`<ellipse cx="0" cy="${top + h * 0.56}" rx="${wa * 0.78}" ry="${h * 0.42}" fill="{{top-light}}"/>`;
@@ -536,6 +568,11 @@ function hipsArt(spec: CharacterSpec): { body: string; box: Box } {
     let body = s`<path d="M ${-wa} ${-hh} L ${wa} ${-hh} L ${sw} ${len} Q 0 ${len + 7} ${-sw} ${len} Z" fill="{{bottom}}" ${S3}/>`;
     for (const k of [-0.55, -0.2, 0.2, 0.55])
       body += s`<path d="M ${wa * k} ${-hh + 9} L ${sw * k * 1.05} ${len + 2}" fill="none" stroke="{{bottom-dark}}" stroke-width="2.6" stroke-linecap="round"/>`;
+    if (spec.outfit.skirtHem) {
+      const k = (len - 13) / len;
+      const hx = wa + (sw - wa) * k - 2;
+      body += s`<path d="M ${-hx} ${len - 13} Q 0 ${len - 7} ${hx} ${len - 13}" fill="none" stroke="{{accent}}" stroke-width="7"/><path d="M ${-hx} ${len - 13} Q 0 ${len - 7} ${hx} ${len - 13}" fill="none" stroke="${WHITE}" stroke-width="2" stroke-dasharray="5 6" opacity="0.9"/>`;
+    }
     body += s`<path d="M ${-wa} ${-hh + 6} L ${wa} ${-hh + 6}" fill="none" stroke="{{bottom-dark}}" stroke-width="5"/><path d="M ${-wa} ${-hh} L ${wa} ${-hh}" fill="none" ${OL} stroke-width="3"/>`;
     return { body, box: [-sw - 4, -hh - 3, sw + 4, len + 10] };
   }
@@ -722,6 +759,14 @@ function headArt(spec: CharacterSpec): string {
     for (const sd of [-1, 1])
       for (const [dx, dy] of [[0, 0], [5, 3], [-5, 3]])
         out += s`<circle cx="${sd * hw * 0.58 + dx}" cy="${-0.3 * h + dy}" r="1.3" fill="{{skin-dark}}"/>`;
+  if (spec.face.wrinkles) {
+    const line = (d: string) => `<path d="${d}" fill="none" stroke="{{skin-dark}}" stroke-width="2.2" stroke-linecap="round"/>`;
+    for (const sd of [-1, 1]) {
+      out += line(s`M ${sd * hw * 0.8} ${-0.52 * h} l ${sd * 7} -4 M ${sd * hw * 0.81} ${-0.46 * h} l ${sd * 8} 0 M ${sd * hw * 0.8} ${-0.4 * h} l ${sd * 7} 4`);
+      out += line(s`M ${sd * hw * 0.36} ${-0.3 * h} q ${sd * 7} 8 ${sd * 2} 19`);
+    }
+    out += line(s`M ${-hw * 0.3} ${-0.79 * h} q ${hw * 0.3} -4 ${hw * 0.6} 0 M ${-hw * 0.22} ${-0.73 * h} q ${hw * 0.22} -3 ${hw * 0.44} 0`);
+  }
   out += s`<path d="M -3.5 ${-0.34 * h} Q 0 ${-0.34 * h + 6} 4.5 ${-0.34 * h + 1}" fill="none" stroke="{{skin-dark}}" stroke-width="2.6" stroke-linecap="round"/>`;
   return out;
 }
@@ -973,6 +1018,19 @@ export const CHARACTER_SPECS: CharacterSpec[] = [
     face: {},
     hairStyles: ["swoop", "short", "spiky"],
     palette: { skin: "#d19a6b", hair: "#2a2330", top: "#2e3350", bottom: "#343a5c", shoes: "#2a2330", accent: "#7c5cff" },
+  },
+  {
+    id: "grandma",
+    name: "Grandma",
+    description: "Elderly Cambodian woman with grey hair, a krama scarf and a long sampot skirt.",
+    voice: "female",
+    ...ADULT_F,
+    torso: { h: 108, shoulder: 41, waist: 35 },
+    leg: { upper: 76, lower: 74, w: 27, gap: 17, foot: 17 },
+    outfit: { top: "krama", sleeves: "long", bottom: "skirt", skirtLength: 104, skirtHem: true },
+    face: { wrinkles: true, blush: true },
+    hairStyles: ["bun", "headscarf", "bob"],
+    palette: { skin: "#d9a074", hair: "#d9d9de", top: "#f4efe6", bottom: "#7a2f4f", shoes: "#6b4a2a", accent: "#c8353b" },
   },
   {
     id: "rabbit",
