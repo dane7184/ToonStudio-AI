@@ -16,7 +16,7 @@ npm run assets
 echo "[2/6] Python environment (.venv)"
 [ -x .venv/bin/python ] || python3 -m venv .venv
 .venv/bin/python -m pip install --quiet --upgrade pip
-.venv/bin/python -m pip install --quiet -r apps/api/requirements.txt
+.venv/bin/python -m pip install --quiet -r apps/api/requirements.txt -c apps/api/constraints.txt
 
 echo "[3/6] Rhubarb Lip Sync"
 if [ ! -x data/tools/rhubarb/rhubarb ]; then

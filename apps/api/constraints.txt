@@ -1,0 +1,51 @@
+# Exact versions the API is tested with (Python 3.10, Windows). requirements.txt says what is
+# needed; this file says which versions get installed:
+#   pip install -r apps/api/requirements.txt -c apps/api/constraints.txt
+# To upgrade: install without -c, run the API tests, then regenerate this list with
+#   .venv/Scripts/python -m pip freeze   (.venv/bin/python on Linux)
+# Entries for packages a platform does not need (colorama, pyreadline3 on Linux) are ignored there.
+annotated-doc==0.0.6
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+click==8.5.1
+colorama==0.4.6
+coloredlogs==15.0.1
+exceptiongroup==1.3.2
+fastapi==0.162.5
+flatbuffers==25.12.19
+greenlet==3.5.6
+h11==0.16.0
+httpcore==1.0.9
+httptools==0.9.0
+httpx==0.29.0
+humanfriendly==10.0
+idna==3.20
+iniconfig==2.3.1
+mpmath==1.3.0
+numpy==2.2.6
+onnxruntime==1.23.2
+opentelemetry-api==1.45.2
+packaging==26.4
+pathvalidate==3.3.1
+piper-tts==1.8.0
+pluggy==1.7.0
+protobuf==7.36.2
+pydantic==2.14.4
+pydantic-settings==2.15.0
+pydantic_core==2.50.5
+Pygments==2.21.0
+pyreadline3==3.5.6
+pytest==9.2.0
+python-dotenv==1.2.4
+python-multipart==0.0.32
+PyYAML==6.0.4
+SQLAlchemy==2.0.58
+starlette==1.7.0
+sympy==1.14.0
+tomli==2.5.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+uvicorn==0.54.0
+watchfiles==1.3.0
+websockets==16.1.1

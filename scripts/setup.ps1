@@ -21,7 +21,7 @@ Write-Host "[2/6] Python environment (.venv)"
 if (-not (Test-Path ".venv\Scripts\python.exe")) { python -m venv .venv }
 $py = ".\.venv\Scripts\python.exe"
 & $py -m pip install --quiet --upgrade pip
-& $py -m pip install --quiet -r apps/api/requirements.txt
+& $py -m pip install --quiet -r apps/api/requirements.txt -c apps/api/constraints.txt
 if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
 
 Write-Host "[3/6] Rhubarb Lip Sync"
