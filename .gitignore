@@ -13,4 +13,8 @@ data/*
 
 # Python (Phase 2)
 __pycache__/
-.venv/.pytest_cache/
+.venv/
+.pytest_cache/
+
+# Editor
+.idea/

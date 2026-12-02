@@ -1,0 +1,657 @@
+{
+ "characters": [
+  {
+   "id": "young-man",
+   "name": "Young Man",
+   "description": "Casual young adult in a striped tee and jeans.",
+   "voice": "male",
+   "hairStyles": [
+    {
+     "id": "short",
+     "name": "Short"
+    },
+    {
+     "id": "swoop",
+     "name": "Side swoop"
+    },
+    {
+     "id": "spiky",
+     "name": "Spiky"
+    }
+   ]
+  },
+  {
+   "id": "young-woman",
+   "name": "Young Woman",
+   "description": "Young adult with long hair, blouse and trousers.",
+   "voice": "female",
+   "hairStyles": [
+    {
+     "id": "long",
+     "name": "Long"
+    },
+    {
+     "id": "ponytail",
+     "name": "Ponytail"
+    },
+    {
+     "id": "bob",
+     "name": "Bob"
+    }
+   ]
+  },
+  {
+   "id": "schoolboy",
+   "name": "Schoolboy",
+   "description": "Primary school pupil in shirt, tie and shorts.",
+   "voice": "child",
+   "hairStyles": [
+    {
+     "id": "bowl",
+     "name": "Bowl cut"
+    },
+    {
+     "id": "spiky",
+     "name": "Spiky"
+    },
+    {
+     "id": "short",
+     "name": "Short"
+    }
+   ]
+  },
+  {
+   "id": "schoolgirl",
+   "name": "Schoolgirl",
+   "description": "Primary school pupil in a sailor uniform with pigtails.",
+   "voice": "child",
+   "hairStyles": [
+    {
+     "id": "pigtails",
+     "name": "Pigtails"
+    },
+    {
+     "id": "bob",
+     "name": "Bob"
+    },
+    {
+     "id": "ponytail",
+     "name": "Ponytail"
+    }
+   ]
+  },
+  {
+   "id": "teacher",
+   "name": "Teacher",
+   "description": "Teacher with glasses, cardigan and long skirt.",
+   "voice": "female",
+   "hairStyles": [
+    {
+     "id": "bun",
+     "name": "Bun"
+    },
+    {
+     "id": "bob",
+     "name": "Bob"
+    },
+    {
+     "id": "long",
+     "name": "Long"
+    }
+   ]
+  },
+  {
+   "id": "office-worker",
+   "name": "Office Worker",
+   "description": "Office worker in a suit and tie.",
+   "voice": "male",
+   "hairStyles": [
+    {
+     "id": "swoop",
+     "name": "Side swoop"
+    },
+    {
+     "id": "short",
+     "name": "Short"
+    },
+    {
+     "id": "spiky",
+     "name": "Spiky"
+    }
+   ]
+  },
+  {
+   "id": "rabbit",
+   "name": "Rabbit",
+   "description": "Cheerful white rabbit in a striped tee and shorts.",
+   "voice": "child",
+   "hairStyles": [
+    {
+     "id": "upright",
+     "name": "Upright ears"
+    },
+    {
+     "id": "lop",
+     "name": "Lop ears"
+    },
+    {
+     "id": "bent",
+     "name": "One bent ear"
+    }
+   ]
+  },
+  {
+   "id": "dog",
+   "name": "Dog",
+   "description": "Friendly brown dog in a shirt and tie.",
+   "voice": "male",
+   "hairStyles": [
+    {
+     "id": "floppy",
+     "name": "Floppy ears"
+    },
+    {
+     "id": "perky",
+     "name": "Perky ears"
+    },
+    {
+     "id": "patch",
+     "name": "Eye patch"
+    }
+   ]
+  },
+  {
+   "id": "cat",
+   "name": "Cat",
+   "description": "Curious grey cat in a sailor top and shorts.",
+   "voice": "female",
+   "hairStyles": [
+    {
+     "id": "pointed",
+     "name": "Pointed ears"
+    },
+    {
+     "id": "tufted",
+     "name": "Fluffy cheeks"
+    },
+    {
+     "id": "striped",
+     "name": "Tabby stripes"
+    }
+   ]
+  },
+  {
+   "id": "turtle",
+   "name": "Turtle",
+   "description": "Calm green turtle with a shell, wearing shorts.",
+   "voice": "male",
+   "hairStyles": [
+    {
+     "id": "plain",
+     "name": "Plain"
+    },
+    {
+     "id": "cap",
+     "name": "Cap"
+    },
+    {
+     "id": "bow",
+     "name": "Bow"
+    }
+   ]
+  },
+  {
+   "id": "lion",
+   "name": "Lion",
+   "description": "Proud golden lion with a mane, in a suit and tie.",
+   "voice": "male",
+   "hairStyles": [
+    {
+     "id": "mane",
+     "name": "Full mane"
+    },
+    {
+     "id": "cub",
+     "name": "No mane"
+    },
+    {
+     "id": "crown",
+     "name": "Crown"
+    }
+   ]
+  },
+  {
+   "id": "elephant",
+   "name": "Elephant",
+   "description": "Gentle grey elephant with big ears and a trunk, in a blouse and shorts.",
+   "voice": "male",
+   "hairStyles": [
+    {
+     "id": "big",
+     "name": "Big ears"
+    },
+    {
+     "id": "small",
+     "name": "Small ears"
+    },
+    {
+     "id": "flower",
+     "name": "Flower"
+    }
+   ]
+  },
+  {
+   "id": "monkey",
+   "name": "Monkey",
+   "description": "Playful brown monkey with a long tail, in a striped tee and shorts.",
+   "voice": "child",
+   "hairStyles": [
+    {
+     "id": "round",
+     "name": "Round ears"
+    },
+    {
+     "id": "tufty",
+     "name": "Head tuft"
+    },
+    {
+     "id": "cap",
+     "name": "Cap"
+    }
+   ]
+  },
+  {
+   "id": "bird",
+   "name": "Bird",
+   "description": "Chirpy blue bird with a beak and wings.",
+   "voice": "female",
+   "hairStyles": [
+    {
+     "id": "crest",
+     "name": "Feather crest"
+    },
+    {
+     "id": "smooth",
+     "name": "Smooth"
+    },
+    {
+     "id": "bow",
+     "name": "Bow"
+    }
+   ]
+  }
+ ],
+ "backgrounds": [
+  {
+   "id": "classroom",
+   "name": "Classroom",
+   "file": "classroom.svg",
+   "category": "indoor",
+   "floorY": 0.685
+  },
+  {
+   "id": "school",
+   "name": "School",
+   "file": "school.svg",
+   "category": "outdoor",
+   "floorY": 0.687
+  },
+  {
+   "id": "bedroom",
+   "name": "Bedroom",
+   "file": "bedroom.svg",
+   "category": "indoor",
+   "floorY": 0.685
+  },
+  {
+   "id": "living-room",
+   "name": "Living Room",
+   "file": "living-room.svg",
+   "category": "indoor",
+   "floorY": 0.685
+  },
+  {
+   "id": "office",
+   "name": "Office",
+   "file": "office.svg",
+   "category": "indoor",
+   "floorY": 0.685
+  },
+  {
+   "id": "street",
+   "name": "Street",
+   "file": "street.svg",
+   "category": "outdoor",
+   "floorY": 0.767
+  },
+  {
+   "id": "village",
+   "name": "Village",
+   "file": "village.svg",
+   "category": "outdoor",
+   "floorY": 0.681
+  },
+  {
+   "id": "city",
+   "name": "City",
+   "file": "city.svg",
+   "category": "outdoor",
+   "floorY": 0.778
+  },
+  {
+   "id": "park",
+   "name": "Park",
+   "file": "park.svg",
+   "category": "outdoor",
+   "floorY": 0.648
+  },
+  {
+   "id": "hospital",
+   "name": "Hospital",
+   "file": "hospital.svg",
+   "category": "indoor",
+   "floorY": 0.685
+  },
+  {
+   "id": "restaurant",
+   "name": "Restaurant",
+   "file": "restaurant.svg",
+   "category": "indoor",
+   "floorY": 0.685
+  },
+  {
+   "id": "library",
+   "name": "Library",
+   "file": "library.svg",
+   "category": "indoor",
+   "floorY": 0.694
+  }
+ ],
+ "props": [
+  {
+   "id": "chair",
+   "name": "Chair",
+   "file": "chair.svg",
+   "width": 150,
+   "height": 240
+  },
+  {
+   "id": "table",
+   "name": "Table",
+   "file": "table.svg",
+   "width": 360,
+   "height": 200
+  },
+  {
+   "id": "laptop",
+   "name": "Laptop",
+   "file": "laptop.svg",
+   "width": 150,
+   "height": 100
+  },
+  {
+   "id": "computer",
+   "name": "Computer",
+   "file": "computer.svg",
+   "width": 220,
+   "height": 200
+  },
+  {
+   "id": "mobile-phone",
+   "name": "Mobile Phone",
+   "file": "mobile-phone.svg",
+   "width": 50,
+   "height": 90
+  },
+  {
+   "id": "books",
+   "name": "Books",
+   "file": "books.svg",
+   "width": 150,
+   "height": 100
+  },
+  {
+   "id": "school-bag",
+   "name": "School Bag",
+   "file": "school-bag.svg",
+   "width": 130,
+   "height": 160
+  },
+  {
+   "id": "car",
+   "name": "Car",
+   "file": "car.svg",
+   "width": 620,
+   "height": 260
+  },
+  {
+   "id": "tree",
+   "name": "Tree",
+   "file": "tree.svg",
+   "width": 360,
+   "height": 520
+  },
+  {
+   "id": "door",
+   "name": "Door",
+   "file": "door.svg",
+   "width": 240,
+   "height": 520
+  },
+  {
+   "id": "window",
+   "name": "Window",
+   "file": "window.svg",
+   "width": 300,
+   "height": 300
+  },
+  {
+   "id": "cup",
+   "name": "Cup",
+   "file": "cup.svg",
+   "width": 80,
+   "height": 80
+  },
+  {
+   "id": "juice",
+   "name": "Juice",
+   "file": "juice.svg",
+   "width": 60,
+   "height": 100
+  },
+  {
+   "id": "apple",
+   "name": "Apple",
+   "file": "apple.svg",
+   "width": 70,
+   "height": 80
+  },
+  {
+   "id": "sandwich",
+   "name": "Sandwich",
+   "file": "sandwich.svg",
+   "width": 110,
+   "height": 80
+  },
+  {
+   "id": "meal",
+   "name": "Meal",
+   "file": "meal.svg",
+   "width": 170,
+   "height": 90
+  }
+ ],
+ "animations": [
+  {
+   "id": "idle",
+   "name": "Idle",
+   "category": "basic",
+   "duration": 4,
+   "loop": true
+  },
+  {
+   "id": "walking",
+   "name": "Walking",
+   "category": "movement",
+   "duration": 0.9,
+   "loop": true
+  },
+  {
+   "id": "running",
+   "name": "Running",
+   "category": "movement",
+   "duration": 0.5,
+   "loop": true
+  },
+  {
+   "id": "talking",
+   "name": "Talking",
+   "category": "gesture",
+   "duration": 3.2,
+   "loop": true
+  },
+  {
+   "id": "sitting",
+   "name": "Sitting",
+   "category": "basic",
+   "duration": 4,
+   "loop": true
+  },
+  {
+   "id": "standing",
+   "name": "Standing",
+   "category": "basic",
+   "duration": 4,
+   "loop": true
+  },
+  {
+   "id": "jumping",
+   "name": "Jumping",
+   "category": "movement",
+   "duration": 1.3,
+   "loop": true
+  },
+  {
+   "id": "waving",
+   "name": "Waving",
+   "category": "gesture",
+   "duration": 1.6,
+   "loop": true
+  },
+  {
+   "id": "thinking",
+   "name": "Thinking",
+   "category": "gesture",
+   "duration": 4,
+   "loop": true
+  },
+  {
+   "id": "crying",
+   "name": "Crying",
+   "category": "emotion",
+   "duration": 1.2,
+   "loop": true
+  },
+  {
+   "id": "laughing",
+   "name": "Laughing",
+   "category": "emotion",
+   "duration": 0.8,
+   "loop": true
+  },
+  {
+   "id": "dancing",
+   "name": "Dancing",
+   "category": "movement",
+   "duration": 2,
+   "loop": true
+  },
+  {
+   "id": "pointing",
+   "name": "Pointing",
+   "category": "gesture",
+   "duration": 2.4,
+   "loop": true
+  },
+  {
+   "id": "clapping",
+   "name": "Clapping",
+   "category": "gesture",
+   "duration": 0.5,
+   "loop": true
+  },
+  {
+   "id": "sleeping",
+   "name": "Sleeping",
+   "category": "emotion",
+   "duration": 4.5,
+   "loop": true
+  },
+  {
+   "id": "surprised",
+   "name": "Surprised",
+   "category": "emotion",
+   "duration": 2,
+   "loop": true
+  },
+  {
+   "id": "angry",
+   "name": "Angry",
+   "category": "emotion",
+   "duration": 1.2,
+   "loop": true
+  },
+  {
+   "id": "eating",
+   "name": "Eating",
+   "category": "gesture",
+   "duration": 2.4,
+   "loop": true
+  },
+  {
+   "id": "drinking",
+   "name": "Drinking",
+   "category": "gesture",
+   "duration": 3,
+   "loop": true
+  }
+ ],
+ "expressions": [
+  {
+   "id": "neutral",
+   "name": "Neutral"
+  },
+  {
+   "id": "happy",
+   "name": "Happy"
+  },
+  {
+   "id": "sad",
+   "name": "Sad"
+  },
+  {
+   "id": "angry",
+   "name": "Angry"
+  },
+  {
+   "id": "surprised",
+   "name": "Surprised"
+  },
+  {
+   "id": "thinking",
+   "name": "Thinking"
+  },
+  {
+   "id": "laughing",
+   "name": "Laughing"
+  },
+  {
+   "id": "crying",
+   "name": "Crying"
+  },
+  {
+   "id": "sleepy",
+   "name": "Sleepy"
+  }
+ ]
+}

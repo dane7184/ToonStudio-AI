@@ -1,0 +1,19 @@
+{
+  "name": "renderer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Video export worker: Remotion renders the frames, FFmpeg mixes the audio",
+  "type": "module",
+  "dependencies": {
+    "@remotion/bundler": "4.0.547",
+    "@remotion/renderer": "4.0.547",
+    "@toonstudio/animation-engine": "^0.1.0",
+    "@toonstudio/character-assets": "^0.1.0",
+    "@toonstudio/scene-schema": "^0.1.0",
+    "@toonstudio/shared-types": "^0.1.0",
+    "pixi.js": "^8.23.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "remotion": "4.0.547"
+  }
+}

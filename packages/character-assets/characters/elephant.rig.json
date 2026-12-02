@@ -1,0 +1,678 @@
+{
+ "format": "toonstudio-rig",
+ "version": 1,
+ "id": "elephant",
+ "name": "Elephant",
+ "description": "Gentle grey elephant with big ears and a trunk, in a blouse and shorts.",
+ "width": 138,
+ "height": 322,
+ "palette": {
+  "skin": "#a9b4c6",
+  "hair": "#f3b6c4",
+  "top": "#22b8a6",
+  "bottom": "#f5b93a",
+  "shoes": "#c3ccda",
+  "accent": "#e667a8"
+ },
+ "slots": {
+  "hair": "big",
+  "eyes": "open",
+  "mouth": "smile",
+  "faceFx": "none"
+ },
+ "hairStyles": [
+  {
+   "id": "big",
+   "name": "Big ears"
+  },
+  {
+   "id": "small",
+   "name": "Small ears"
+  },
+  {
+   "id": "flower",
+   "name": "Flower"
+  }
+ ],
+ "hairLabel": "Ears",
+ "headroom": 40,
+ "voice": "male",
+ "bones": [
+  {
+   "id": "root",
+   "parent": null,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "hips",
+   "parent": "root",
+   "x": 0,
+   "y": -110
+  },
+  {
+   "id": "torso",
+   "parent": "hips",
+   "x": 0,
+   "y": -16
+  },
+  {
+   "id": "neck",
+   "parent": "torso",
+   "x": 0,
+   "y": -82
+  },
+  {
+   "id": "head",
+   "parent": "neck",
+   "x": 0,
+   "y": -6
+  },
+  {
+   "id": "browL",
+   "parent": "head",
+   "x": -23.65,
+   "y": -68.12
+  },
+  {
+   "id": "browR",
+   "parent": "head",
+   "x": 23.65,
+   "y": -68.12
+  },
+  {
+   "id": "armUpperL",
+   "parent": "torso",
+   "x": -33.7,
+   "y": -72.45
+  },
+  {
+   "id": "armLowerL",
+   "parent": "armUpperL",
+   "x": 0,
+   "y": 48
+  },
+  {
+   "id": "handL",
+   "parent": "armLowerL",
+   "x": 0,
+   "y": 44
+  },
+  {
+   "id": "armUpperR",
+   "parent": "torso",
+   "x": 33.7,
+   "y": -72.45
+  },
+  {
+   "id": "armLowerR",
+   "parent": "armUpperR",
+   "x": 0,
+   "y": 48
+  },
+  {
+   "id": "handR",
+   "parent": "armLowerR",
+   "x": 0,
+   "y": 44
+  },
+  {
+   "id": "legUpperL",
+   "parent": "hips",
+   "x": -16,
+   "y": 0
+  },
+  {
+   "id": "legLowerL",
+   "parent": "legUpperL",
+   "x": 0,
+   "y": 50
+  },
+  {
+   "id": "footL",
+   "parent": "legLowerL",
+   "x": 0,
+   "y": 46
+  },
+  {
+   "id": "legUpperR",
+   "parent": "hips",
+   "x": 16,
+   "y": 0
+  },
+  {
+   "id": "legLowerR",
+   "parent": "legUpperR",
+   "x": 0,
+   "y": 50
+  },
+  {
+   "id": "footR",
+   "parent": "legLowerR",
+   "x": 0,
+   "y": 46
+  },
+  {
+   "id": "tail",
+   "parent": "hips",
+   "x": 19.25,
+   "y": -6
+  }
+ ],
+ "parts": [
+  {
+   "id": "legUpperL",
+   "bone": "legUpperL",
+   "z": 10,
+   "width": 34,
+   "height": 73,
+   "pivotX": 17,
+   "pivotY": 9,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"34\" height=\"73\" viewBox=\"-17 -9 34 73\"><rect x=\"-11\" y=\"-6\" width=\"22\" height=\"65.1\" rx=\"9.1\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M -13 -6 L 13 -6 L 14 25 L -14 25 Z\" fill=\"{{bottom}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M -14 20 L 14 20\" fill=\"none\" stroke=\"{{bottom-dark}}\" stroke-width=\"3\"/></svg>"
+  },
+  {
+   "id": "legLowerL",
+   "bone": "legLowerL",
+   "z": 11,
+   "width": 34,
+   "height": 65,
+   "pivotX": 17,
+   "pivotY": 12,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"34\" height=\"65\" viewBox=\"-17 -12 34 65\"><rect x=\"-11\" y=\"-7.8\" width=\"22\" height=\"56.8\" rx=\"7.2\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/></svg>"
+  },
+  {
+   "id": "footL",
+   "bone": "footL",
+   "z": 12,
+   "width": 53,
+   "height": 28,
+   "pivotX": 31,
+   "pivotY": 9,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"53\" height=\"28\" viewBox=\"-31 -9 53 28\"><path d=\"M -15 -6 L 6 -6 Q 18 -6 18 8 Q 18 16 8 16 L -17 16 Q -27 16 -27 8 Q -27 -6 -15 -6 Z\" fill=\"{{shoes}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M -11.5 14.5 l 0 -6.7 M 2.5 14.5 l 0 -6.7\" fill=\"none\" stroke=\"{{shoes-dark}}\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></svg>"
+  },
+  {
+   "id": "armUpperL",
+   "bone": "armUpperL",
+   "z": 50,
+   "width": 27,
+   "height": 77,
+   "pivotX": 13,
+   "pivotY": 13,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"27\" height=\"77\" viewBox=\"-13 -13 27 77\"><rect x=\"-9\" y=\"-4.5\" width=\"18\" height=\"63\" rx=\"9\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M -10.5 25 L -10.5 0 A 10.5 10.5 0 0 1 10.5 0 L 10.5 25 Z\" fill=\"{{top}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M -10.5 20 L 10.5 20\" fill=\"none\" stroke=\"{{top-dark}}\" stroke-width=\"3\"/></svg>"
+  },
+  {
+   "id": "handL",
+   "bone": "handL",
+   "z": 51,
+   "width": 42,
+   "height": 32,
+   "pivotX": 21,
+   "pivotY": 4,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"42\" height=\"32\" viewBox=\"-21 -4 42 32\"><ellipse cx=\"10.3\" cy=\"6.9\" rx=\"5.3\" ry=\"7.5\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\" transform=\"rotate(28 10.3 6.9)\"/><ellipse cx=\"0\" cy=\"10.6\" rx=\"12.5\" ry=\"14\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M -2.5 18.8 l 0 4.3 M -6.9 17 l 0 3.8\" fill=\"none\" stroke=\"{{skin-dark}}\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"
+  },
+  {
+   "id": "armLowerL",
+   "bone": "armLowerL",
+   "z": 52,
+   "width": 27,
+   "height": 71,
+   "pivotX": 13,
+   "pivotY": 13,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"27\" height=\"71\" viewBox=\"-13 -13 27 71\"><rect x=\"-9.5\" y=\"-9.5\" width=\"19\" height=\"55.5\" rx=\"9.5\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/></svg>"
+  },
+  {
+   "id": "browL",
+   "bone": "browL",
+   "z": 47,
+   "width": 28,
+   "height": 16,
+   "pivotX": 14,
+   "pivotY": 9,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"16\" viewBox=\"-14 -9 28 16\"><path d=\"M -9.5 1 Q 0 -4.5 9.5 1\" fill=\"none\" stroke=\"{{hair-dark}}\" stroke-width=\"4.6\" stroke-linecap=\"round\"/></svg>"
+  },
+  {
+   "id": "legUpperR",
+   "bone": "legUpperR",
+   "z": 10.1,
+   "width": 34,
+   "height": 73,
+   "pivotX": 17,
+   "pivotY": 9,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"34\" height=\"73\" viewBox=\"-17 -9 34 73\"><rect x=\"-11\" y=\"-6\" width=\"22\" height=\"65.1\" rx=\"9.1\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M -13 -6 L 13 -6 L 14 25 L -14 25 Z\" fill=\"{{bottom}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M -14 20 L 14 20\" fill=\"none\" stroke=\"{{bottom-dark}}\" stroke-width=\"3\"/></svg>"
+  },
+  {
+   "id": "legLowerR",
+   "bone": "legLowerR",
+   "z": 11.1,
+   "width": 34,
+   "height": 65,
+   "pivotX": 17,
+   "pivotY": 12,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"34\" height=\"65\" viewBox=\"-17 -12 34 65\"><rect x=\"-11\" y=\"-7.8\" width=\"22\" height=\"56.8\" rx=\"7.2\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/></svg>"
+  },
+  {
+   "id": "footR",
+   "bone": "footR",
+   "z": 12.1,
+   "width": 53,
+   "height": 28,
+   "pivotX": 22,
+   "pivotY": 9,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"53\" height=\"28\" viewBox=\"-22 -9 53 28\"><path d=\"M -6 -6 L 15 -6 Q 27 -6 27 8 Q 27 16 17 16 L -8 16 Q -18 16 -18 8 Q -18 -6 -6 -6 Z\" fill=\"{{shoes}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M -2.5 14.5 l 0 -6.7 M 11.5 14.5 l 0 -6.7\" fill=\"none\" stroke=\"{{shoes-dark}}\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></svg>"
+  },
+  {
+   "id": "armUpperR",
+   "bone": "armUpperR",
+   "z": 50.1,
+   "width": 27,
+   "height": 77,
+   "pivotX": 13,
+   "pivotY": 13,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"27\" height=\"77\" viewBox=\"-13 -13 27 77\"><rect x=\"-9\" y=\"-4.5\" width=\"18\" height=\"63\" rx=\"9\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M -10.5 25 L -10.5 0 A 10.5 10.5 0 0 1 10.5 0 L 10.5 25 Z\" fill=\"{{top}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M -10.5 20 L 10.5 20\" fill=\"none\" stroke=\"{{top-dark}}\" stroke-width=\"3\"/></svg>"
+  },
+  {
+   "id": "handR",
+   "bone": "handR",
+   "z": 51.1,
+   "width": 42,
+   "height": 32,
+   "pivotX": 21,
+   "pivotY": 4,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"42\" height=\"32\" viewBox=\"-21 -4 42 32\"><ellipse cx=\"-10.2\" cy=\"6.9\" rx=\"5.3\" ry=\"7.5\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\" transform=\"rotate(-28 -10.2 6.9)\"/><ellipse cx=\"0\" cy=\"10.6\" rx=\"12.5\" ry=\"14\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M 2.5 18.8 l 0 4.3 M 6.9 17 l 0 3.8\" fill=\"none\" stroke=\"{{skin-dark}}\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"
+  },
+  {
+   "id": "armLowerR",
+   "bone": "armLowerR",
+   "z": 52.1,
+   "width": 27,
+   "height": 71,
+   "pivotX": 13,
+   "pivotY": 13,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"27\" height=\"71\" viewBox=\"-13 -13 27 71\"><rect x=\"-9.5\" y=\"-9.5\" width=\"19\" height=\"55.5\" rx=\"9.5\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/></svg>"
+  },
+  {
+   "id": "browR",
+   "bone": "browR",
+   "z": 47,
+   "width": 28,
+   "height": 16,
+   "pivotX": 14,
+   "pivotY": 9,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"16\" viewBox=\"-14 -9 28 16\"><path d=\"M -9.5 1 Q 0 -4.5 9.5 1\" fill=\"none\" stroke=\"{{hair-dark}}\" stroke-width=\"4.6\" stroke-linecap=\"round\"/></svg>"
+  },
+  {
+   "id": "hips",
+   "bone": "hips",
+   "z": 20,
+   "width": 68,
+   "height": 36,
+   "pivotX": 34,
+   "pivotY": 23,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"68\" height=\"36\" viewBox=\"-34 -23 68 36\"><path d=\"M -35 -20 L 35 -20 L 30 9 L 3 9 L 0 1 L -3 9 L -30 9 Z\" fill=\"{{bottom}}\"/><rect x=\"-35\" y=\"-20\" width=\"70\" height=\"7\" fill=\"{{bottom-dark}}\"/><rect x=\"-5\" y=\"-20.5\" width=\"10\" height=\"8\" rx=\"1.5\" fill=\"{{accent}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"1.8\"/><path d=\"M -30 9 L -35 -20 L 35 -20 L 30 9\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M -3 10 L 0 1 L 3 10\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.4\"/></svg>"
+  },
+  {
+   "id": "tail",
+   "bone": "tail",
+   "z": 5,
+   "width": 46,
+   "height": 54,
+   "pivotX": 10,
+   "pivotY": 10,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"46\" height=\"54\" viewBox=\"-10 -10 46 54\"><path d=\"M 0 0 C 16 2 24 10 22 26\" fill=\"none\" stroke=\"{{outline}}\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 0 0 C 16 2 24 10 22 26\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 16 24 L 28 24 L 22 38 Z\" fill=\"{{skin-dark}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/></svg>"
+  },
+  {
+   "id": "torso",
+   "bone": "torso",
+   "z": 30,
+   "width": 88,
+   "height": 96,
+   "pivotX": 44,
+   "pivotY": 88,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"88\" height=\"96\" viewBox=\"-44 -88 88 96\"><path d=\"M -35 4 L -40 -64 Q -40 -84 -20 -84 L 20 -84 Q 40 -84 40 -64 L 35 4 Z\" fill=\"{{top}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M -14 -84 Q 0 -60 14 -84 Z\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><path d=\"M -15 -84 L -27 -79 L -9 -61 Z\" fill=\"{{top-light}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><path d=\"M 15 -84 L 27 -79 L 9 -61 Z\" fill=\"{{top-light}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"-50.4\" r=\"2.6\" fill=\"{{accent}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"1.6\"/><circle cx=\"0\" cy=\"-36.1\" r=\"2.6\" fill=\"{{accent}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"1.6\"/><circle cx=\"0\" cy=\"-21.8\" r=\"2.6\" fill=\"{{accent}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"1.6\"/></svg>"
+  },
+  {
+   "id": "neck",
+   "bone": "neck",
+   "z": 25,
+   "width": 28,
+   "height": 34,
+   "pivotX": 14,
+   "pivotY": 22,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"34\" viewBox=\"-14 -22 28 34\"><rect x=\"-11\" y=\"-20\" width=\"22\" height=\"30\" rx=\"5\" fill=\"{{skin-dark}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/></svg>"
+  },
+  {
+   "id": "head",
+   "bone": "head",
+   "z": 40,
+   "width": 138,
+   "height": 121,
+   "pivotX": 69,
+   "pivotY": 99,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"138\" height=\"121\" viewBox=\"-69 -99 138 121\"><path d=\"M -55 -57.2 C -55 -106.1 55 -106.1 55 -57.2 C 55 -12.5 30.3 4 0 4 C -30.3 4 -55 -12.5 -55 -57.2 Z\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><ellipse cx=\"-36.3\" cy=\"-26\" rx=\"9\" ry=\"5.5\" fill=\"#ff7a8a\" opacity=\"0.38\"/><ellipse cx=\"36.3\" cy=\"-26\" rx=\"9\" ry=\"5.5\" fill=\"#ff7a8a\" opacity=\"0.38\"/><path d=\"M 5 -46.8 C 5 -31.8 7 -21.8 8 -13.8 C 9 -3.8 20 1.2 29 -4.8 C 34 -8.8 32 -15.8 27 -14.8\" fill=\"none\" stroke=\"{{outline}}\" stroke-width=\"20\" stroke-linecap=\"round\"/><path d=\"M 5 -46.8 C 5 -31.8 7 -21.8 8 -13.8 C 9 -3.8 20 1.2 29 -4.8 C 34 -8.8 32 -15.8 27 -14.8\" fill=\"none\" stroke=\"{{skin}}\" stroke-width=\"14\" stroke-linecap=\"round\"/><path d=\"M 1 -33.8 q 6 2.5 12 0\" fill=\"none\" stroke=\"{{skin-dark}}\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M 1 -24.8 q 6 2.5 12 0\" fill=\"none\" stroke=\"{{skin-dark}}\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M 1 -15.8 q 6 2.5 12 0\" fill=\"none\" stroke=\"{{skin-dark}}\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>"
+  },
+  {
+   "id": "eyes-open",
+   "bone": "head",
+   "z": 42,
+   "width": 88,
+   "height": 36,
+   "pivotX": 44,
+   "pivotY": 67,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"88\" height=\"36\" viewBox=\"-44 -67 88 36\"><ellipse cx=\"-23.6\" cy=\"-48.9\" rx=\"9.5\" ry=\"11.5\" fill=\"#ffffff\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><circle cx=\"-23.6\" cy=\"-47.9\" r=\"5.6\" fill=\"{{outline}}\"/><circle cx=\"-25.6\" cy=\"-50.9\" r=\"1.9\" fill=\"#ffffff\"/><ellipse cx=\"23.7\" cy=\"-48.9\" rx=\"9.5\" ry=\"11.5\" fill=\"#ffffff\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><circle cx=\"23.7\" cy=\"-47.9\" r=\"5.6\" fill=\"{{outline}}\"/><circle cx=\"21.7\" cy=\"-50.9\" r=\"1.9\" fill=\"#ffffff\"/></svg>",
+   "slot": "eyes",
+   "variant": "open"
+  },
+  {
+   "id": "eyes-closed",
+   "bone": "head",
+   "z": 42,
+   "width": 88,
+   "height": 36,
+   "pivotX": 44,
+   "pivotY": 67,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"88\" height=\"36\" viewBox=\"-44 -67 88 36\"><path d=\"M -32.6 -48.9 Q -23.6 -41.9 -14.6 -48.9\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><path d=\"M 14.7 -48.9 Q 23.7 -41.9 32.7 -48.9\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/></svg>",
+   "slot": "eyes",
+   "variant": "closed"
+  },
+  {
+   "id": "eyes-happy",
+   "bone": "head",
+   "z": 42,
+   "width": 88,
+   "height": 36,
+   "pivotX": 44,
+   "pivotY": 67,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"88\" height=\"36\" viewBox=\"-44 -67 88 36\"><path d=\"M -32.6 -45.9 Q -23.6 -57.9 -14.6 -45.9\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3.2\"/><path d=\"M 14.7 -45.9 Q 23.7 -57.9 32.7 -45.9\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3.2\"/></svg>",
+   "slot": "eyes",
+   "variant": "happy"
+  },
+  {
+   "id": "eyes-sad",
+   "bone": "head",
+   "z": 42,
+   "width": 88,
+   "height": 36,
+   "pivotX": 44,
+   "pivotY": 67,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"88\" height=\"36\" viewBox=\"-44 -67 88 36\"><ellipse cx=\"-23.6\" cy=\"-47.9\" rx=\"9.5\" ry=\"10.5\" fill=\"#ffffff\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><circle cx=\"-23.6\" cy=\"-44.9\" r=\"5.2\" fill=\"{{outline}}\"/><circle cx=\"-25.6\" cy=\"-47.4\" r=\"1.7\" fill=\"#ffffff\"/><path d=\"M -11.6 -62.9 L -35.6 -62.9 L -35.6 -49.9 L -11.6 -55.9 Z\" fill=\"{{skin}}\"/><path d=\"M -33.6 -50.4 L -13.6 -55.4\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.8\"/><ellipse cx=\"23.7\" cy=\"-47.9\" rx=\"9.5\" ry=\"10.5\" fill=\"#ffffff\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><circle cx=\"23.7\" cy=\"-44.9\" r=\"5.2\" fill=\"{{outline}}\"/><circle cx=\"21.7\" cy=\"-47.4\" r=\"1.7\" fill=\"#ffffff\"/><path d=\"M 11.6 -62.9 L 35.7 -62.9 L 35.7 -49.9 L 11.6 -55.9 Z\" fill=\"{{skin}}\"/><path d=\"M 33.7 -50.4 L 13.7 -55.4\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.8\"/></svg>",
+   "slot": "eyes",
+   "variant": "sad"
+  },
+  {
+   "id": "eyes-wide",
+   "bone": "head",
+   "z": 42,
+   "width": 88,
+   "height": 36,
+   "pivotX": 44,
+   "pivotY": 67,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"88\" height=\"36\" viewBox=\"-44 -67 88 36\"><ellipse cx=\"-23.6\" cy=\"-48.9\" rx=\"11\" ry=\"13.5\" fill=\"#ffffff\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><circle cx=\"-23.6\" cy=\"-48.9\" r=\"4.4\" fill=\"{{outline}}\"/><circle cx=\"-25.2\" cy=\"-50.7\" r=\"1.5\" fill=\"#ffffff\"/><ellipse cx=\"23.7\" cy=\"-48.9\" rx=\"11\" ry=\"13.5\" fill=\"#ffffff\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><circle cx=\"23.7\" cy=\"-48.9\" r=\"4.4\" fill=\"{{outline}}\"/><circle cx=\"22\" cy=\"-50.7\" r=\"1.5\" fill=\"#ffffff\"/></svg>",
+   "slot": "eyes",
+   "variant": "wide"
+  },
+  {
+   "id": "mouth-A",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><path d=\"M -9 -22 Q 0 -19.5 9 -22\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "A"
+  },
+  {
+   "id": "mouth-B",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><rect x=\"-10\" y=\"-26.5\" width=\"20\" height=\"9\" rx=\"4.5\" fill=\"#ffffff\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><path d=\"M -9 -22 L 9 -22\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"1.6\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "B"
+  },
+  {
+   "id": "mouth-C",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><ellipse cx=\"0\" cy=\"-22\" rx=\"10\" ry=\"7.5\" fill=\"#5b1e2f\"/><ellipse cx=\"0\" cy=\"-18.1\" rx=\"5.8\" ry=\"2.7\" fill=\"#ee7186\"/><path d=\"M -8.2 -25.7 Q 0 -30.4 8.2 -25.7 Q 0 -23.5 -8.2 -25.7 Z\" fill=\"#ffffff\"/><ellipse cx=\"0\" cy=\"-22\" rx=\"10\" ry=\"7.5\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "C"
+  },
+  {
+   "id": "mouth-D",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><ellipse cx=\"0\" cy=\"-22\" rx=\"12\" ry=\"11.5\" fill=\"#5b1e2f\"/><ellipse cx=\"0\" cy=\"-16\" rx=\"7\" ry=\"4.1\" fill=\"#ee7186\"/><path d=\"M -9.8 -27.7 Q 0 -34.8 9.8 -27.7 Q 0 -24.3 -9.8 -27.7 Z\" fill=\"#ffffff\"/><ellipse cx=\"0\" cy=\"-22\" rx=\"12\" ry=\"11.5\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "D"
+  },
+  {
+   "id": "mouth-E",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><ellipse cx=\"0\" cy=\"-22\" rx=\"7.5\" ry=\"8.5\" fill=\"#5b1e2f\"/><ellipse cx=\"0\" cy=\"-17.5\" rx=\"4.4\" ry=\"3.1\" fill=\"#ee7186\"/><ellipse cx=\"0\" cy=\"-22\" rx=\"7.5\" ry=\"8.5\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "E"
+  },
+  {
+   "id": "mouth-F",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><ellipse cx=\"0\" cy=\"-22\" rx=\"4.6\" ry=\"5.2\" fill=\"#5b1e2f\"/><ellipse cx=\"0\" cy=\"-22\" rx=\"4.6\" ry=\"5.2\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "F"
+  },
+  {
+   "id": "mouth-G",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><path d=\"M -9 -20 Q 0 -17 9 -20\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><rect x=\"-6.5\" y=\"-25\" width=\"13\" height=\"5.5\" rx=\"2\" fill=\"#ffffff\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "G"
+  },
+  {
+   "id": "mouth-H",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><ellipse cx=\"0\" cy=\"-22\" rx=\"9.5\" ry=\"7.5\" fill=\"#5b1e2f\"/><ellipse cx=\"0\" cy=\"-24.1\" rx=\"4.8\" ry=\"3.2\" fill=\"#ee7186\"/><ellipse cx=\"0\" cy=\"-22\" rx=\"9.5\" ry=\"7.5\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "H"
+  },
+  {
+   "id": "mouth-smile",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><path d=\"M -11 -24 Q 0 -13 11 -24\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "smile"
+  },
+  {
+   "id": "mouth-grin",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><path d=\"M -12.5 -25 Q 0 -22 12.5 -25 Q 10 -12 0 -12 Q -10 -12 -12.5 -25 Z\" fill=\"#ffffff\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "grin"
+  },
+  {
+   "id": "mouth-frown",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><path d=\"M -10 -18 Q 0 -27 10 -18\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "frown"
+  },
+  {
+   "id": "mouth-flat",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><path d=\"M -8 -22 L 8 -22\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "flat"
+  },
+  {
+   "id": "mouth-oh",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><ellipse cx=\"0\" cy=\"-22\" rx=\"6\" ry=\"8\" fill=\"#5b1e2f\"/><ellipse cx=\"0\" cy=\"-22\" rx=\"6\" ry=\"8\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "oh"
+  },
+  {
+   "id": "mouth-laugh",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><path d=\"M -14 -27 L 14 -27 Q 13 -9 0 -9 Q -13 -9 -14 -27 Z\" fill=\"#5b1e2f\"/><ellipse cx=\"0\" cy=\"-14\" rx=\"7.5\" ry=\"4\" fill=\"#ee7186\"/><path d=\"M -12.5 -27 L 12.5 -27 L 11.5 -22 L -11.5 -22 Z\" fill=\"#ffffff\"/><path d=\"M -14 -27 L 14 -27 Q 13 -9 0 -9 Q -13 -9 -14 -27 Z\" fill=\"none\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "laugh"
+  },
+  {
+   "id": "mouth-cry",
+   "bone": "head",
+   "z": 43,
+   "width": 36,
+   "height": 32,
+   "pivotX": 37,
+   "pivotY": 33,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"36\" height=\"32\" viewBox=\"-37 -33 36 32\"><g transform=\"translate(-19 2) scale(0.9)\"><path d=\"M -11 -16 Q 0 -31 11 -16 Q 0 -21 -11 -16 Z\" fill=\"#5b1e2f\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/></g></svg>",
+   "slot": "mouth",
+   "variant": "cry"
+  },
+  {
+   "id": "fx-tears",
+   "bone": "head",
+   "z": 44,
+   "width": 72,
+   "height": 38,
+   "pivotX": 36,
+   "pivotY": 41,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"72\" height=\"38\" viewBox=\"-36 -41 72 38\"><path d=\"M -23.6 -35.9 q -6 11 0 15 q 6 -4 0 -15 Z\" fill=\"#8fd3ff\" stroke=\"#3d8bd9\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M -22.6 -17.9 q -4 8 0 11 q 4 -3 0 -11 Z\" fill=\"#8fd3ff\" stroke=\"#3d8bd9\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M 23.7 -35.9 q -6 11 0 15 q 6 -4 0 -15 Z\" fill=\"#8fd3ff\" stroke=\"#3d8bd9\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M 24.7 -17.9 q -4 8 0 11 q 4 -3 0 -11 Z\" fill=\"#8fd3ff\" stroke=\"#3d8bd9\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg>",
+   "slot": "faceFx",
+   "variant": "tears"
+  },
+  {
+   "id": "hair-big-front",
+   "bone": "head",
+   "z": 45,
+   "width": 214,
+   "height": 200,
+   "pivotX": 107,
+   "pivotY": 148,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"214\" height=\"200\" viewBox=\"-107 -148 214 200\"><path d=\"M -7 -101.9 q 2 -9 6 -1 q 3 -10 7 0\" fill=\"none\" stroke=\"{{skin-dark}}\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "slot": "hair",
+   "variant": "big"
+  },
+  {
+   "id": "hair-big-back",
+   "bone": "head",
+   "z": 4,
+   "width": 214,
+   "height": 200,
+   "pivotX": 107,
+   "pivotY": 148,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"214\" height=\"200\" viewBox=\"-107 -148 214 200\"><ellipse cx=\"-71\" cy=\"-52\" rx=\"38\" ry=\"45.8\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><ellipse cx=\"-74\" cy=\"-52\" rx=\"23.6\" ry=\"32.9\" fill=\"{{hair}}\"/><ellipse cx=\"71\" cy=\"-52\" rx=\"38\" ry=\"45.8\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><ellipse cx=\"74\" cy=\"-52\" rx=\"23.6\" ry=\"32.9\" fill=\"{{hair}}\"/></svg>",
+   "slot": "hair",
+   "variant": "big"
+  },
+  {
+   "id": "hair-small-front",
+   "bone": "head",
+   "z": 45,
+   "width": 214,
+   "height": 200,
+   "pivotX": 107,
+   "pivotY": 148,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"214\" height=\"200\" viewBox=\"-107 -148 214 200\"><path d=\"M -7 -101.9 q 2 -9 6 -1 q 3 -10 7 0\" fill=\"none\" stroke=\"{{skin-dark}}\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "slot": "hair",
+   "variant": "small"
+  },
+  {
+   "id": "hair-small-back",
+   "bone": "head",
+   "z": 4,
+   "width": 214,
+   "height": 200,
+   "pivotX": 107,
+   "pivotY": 148,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"214\" height=\"200\" viewBox=\"-107 -148 214 200\"><ellipse cx=\"-65.5\" cy=\"-52\" rx=\"25\" ry=\"31.2\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><ellipse cx=\"-67.5\" cy=\"-52\" rx=\"15.5\" ry=\"22.5\" fill=\"{{hair}}\"/><ellipse cx=\"65.5\" cy=\"-52\" rx=\"25\" ry=\"31.2\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><ellipse cx=\"67.5\" cy=\"-52\" rx=\"15.5\" ry=\"22.5\" fill=\"{{hair}}\"/></svg>",
+   "slot": "hair",
+   "variant": "small"
+  },
+  {
+   "id": "hair-flower-front",
+   "bone": "head",
+   "z": 45,
+   "width": 214,
+   "height": 200,
+   "pivotX": 107,
+   "pivotY": 148,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"214\" height=\"200\" viewBox=\"-107 -148 214 200\"><circle cx=\"-27.5\" cy=\"-108.8\" r=\"8\" fill=\"{{accent}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><circle cx=\"-18\" cy=\"-101.9\" r=\"8\" fill=\"{{accent}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><circle cx=\"-21.6\" cy=\"-90.7\" r=\"8\" fill=\"{{accent}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><circle cx=\"-33.4\" cy=\"-90.7\" r=\"8\" fill=\"{{accent}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><circle cx=\"-37\" cy=\"-101.9\" r=\"8\" fill=\"{{accent}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/><circle cx=\"-27.5\" cy=\"-98.8\" r=\"6\" fill=\"#ffd166\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"2.5\"/></svg>",
+   "slot": "hair",
+   "variant": "flower"
+  },
+  {
+   "id": "hair-flower-back",
+   "bone": "head",
+   "z": 4,
+   "width": 214,
+   "height": 200,
+   "pivotX": 107,
+   "pivotY": 148,
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"214\" height=\"200\" viewBox=\"-107 -148 214 200\"><ellipse cx=\"-71\" cy=\"-52\" rx=\"38\" ry=\"45.8\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><ellipse cx=\"-74\" cy=\"-52\" rx=\"23.6\" ry=\"32.9\" fill=\"{{hair}}\"/><ellipse cx=\"71\" cy=\"-52\" rx=\"38\" ry=\"45.8\" fill=\"{{skin}}\" stroke=\"{{outline}}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"3\"/><ellipse cx=\"74\" cy=\"-52\" rx=\"23.6\" ry=\"32.9\" fill=\"{{hair}}\"/></svg>",
+   "slot": "hair",
+   "variant": "flower"
+  }
+ ]
+}
