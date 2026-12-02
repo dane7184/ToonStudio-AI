@@ -114,6 +114,7 @@ CHARACTER_WORDS = [
     ("bird", ["bird", "chick", "parrot", "sparrow", "birdie"]),
     ("schoolboy", ["boy", "son", "schoolboy", "brother"]),
     ("schoolgirl", ["girl", "daughter", "schoolgirl", "sister"]),
+    ("grandma", ["grandma", "grandmother", "granny", "nana", "grandparent", "elderly"]),
     ("teacher", ["teacher"]),
     ("office-worker", ["worker", "employee", "developer", "programmer", "engineer", "businessman", "manager"]),
     ("young-woman", ["woman", "mother", "mom", "mum", "lady", "wife", "she"]),
@@ -132,10 +133,11 @@ NAMES = {
     "schoolgirl": ["Mia", "Lily", "Anna", "Zoe"],
     "young-man": ["Jack", "Alex", "Daniel", "Ryan"],
     "young-woman": ["Emma", "Sara", "Nina", "Kate"],
+    "grandma": ["Grandma", "Granny", "Nana"],
     "teacher": ["Ms. Lee", "Ms. Park", "Ms. Rose"],
     "office-worker": ["Mr. Hall", "David", "Mark", "Peter"],
 }
-PLACE_WORDS = ["classroom", "school", "bedroom", "living-room", "office", "street", "village", "city", "park", "hospital", "restaurant", "library"]
+PLACE_WORDS = ["classroom", "school", "bedroom", "living-room", "office", "street", "village", "country-road", "city", "park", "hospital", "restaurant", "library"]
 LEAD_IN = re.compile(r"^(please\s+)?((make|create|write|generate|give|tell|show)\s+(me\s+)?)?(((a|an|the)\s+)?((short|funny|sad|little|motivational|inspiring|cartoon|animated)\s+)*(video|story|cartoon|animation|reel|tale|clip|short)\s+)?((about|of|on|where|in which|for)\s+)?", re.I)
 
 

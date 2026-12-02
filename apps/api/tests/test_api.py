@@ -66,7 +66,7 @@ def test_only_local_hosts_and_origins(client):
 
 def test_catalog(client):
     assert {c["id"] for c in data(client.get(f"{API}/characters"))} >= {"schoolboy", "teacher", "rabbit", "dog", "cat", "turtle", "lion", "elephant", "monkey", "bird"}
-    assert len(data(client.get(f"{API}/backgrounds"))) == 12
+    assert len(data(client.get(f"{API}/backgrounds"))) == 13
     anims = data(client.get(f"{API}/animations"))
     assert {a["id"] for a in anims["animations"]} >= {"idle", "walking", "talking", "waving"}
 

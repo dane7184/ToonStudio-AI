@@ -121,6 +121,26 @@
    ]
   },
   {
+   "id": "grandma",
+   "name": "Grandma",
+   "description": "Elderly Cambodian woman with grey hair, a krama scarf and a long sampot skirt.",
+   "voice": "female",
+   "hairStyles": [
+    {
+     "id": "bun",
+     "name": "Bun"
+    },
+    {
+     "id": "headscarf",
+     "name": "Krama headscarf"
+    },
+    {
+     "id": "bob",
+     "name": "Bob"
+    }
+   ]
+  },
+  {
    "id": "rabbit",
    "name": "Rabbit",
    "description": "Cheerful white rabbit in a striped tee and shorts.",
@@ -365,6 +385,13 @@
    "file": "library.svg",
    "category": "indoor",
    "floorY": 0.694
+  },
+  {
+   "id": "country-road",
+   "name": "Country Road",
+   "file": "country-road.svg",
+   "category": "outdoor",
+   "floorY": 0.86
   }
  ],
  "props": [
@@ -479,6 +506,48 @@
    "file": "meal.svg",
    "width": 170,
    "height": 90
+  },
+  {
+   "id": "banana-basket",
+   "name": "Basket of Bananas",
+   "file": "banana-basket.svg",
+   "width": 240,
+   "height": 160
+  },
+  {
+   "id": "banana-basket-half",
+   "name": "Basket, Half Eaten",
+   "file": "banana-basket-half.svg",
+   "width": 240,
+   "height": 160
+  },
+  {
+   "id": "basket-peels",
+   "name": "Basket of Peels",
+   "file": "basket-peels.svg",
+   "width": 240,
+   "height": 160
+  },
+  {
+   "id": "banana",
+   "name": "Banana",
+   "file": "banana.svg",
+   "width": 130,
+   "height": 80
+  },
+  {
+   "id": "banana-peel",
+   "name": "Banana Peel",
+   "file": "banana-peel.svg",
+   "width": 110,
+   "height": 68
+  },
+  {
+   "id": "bush",
+   "name": "Bush",
+   "file": "bush.svg",
+   "width": 500,
+   "height": 288
   }
  ],
  "animations": [
