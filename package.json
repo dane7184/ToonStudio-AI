@@ -10,11 +10,11 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace apps/web",
-    "dev:api": "node scripts/run-api.mjs",
+    "dev": "node init && npm run dev --workspace apps/web",
+    "dev:api": "node init && node scripts/run-api.mjs",
     "test:api": "node scripts/run-api.mjs --test",
-    "build": "npm run build --workspace apps/web",
-    "start": "npm run start --workspace apps/web",
+    "build": "node init && npm run build --workspace apps/web",
+    "start": "node init && npm run start --workspace apps/web",
     "assets": "tsx packages/character-assets/scripts/build.ts",
     "test": "vitest run",
     "e2e": "tsx scripts/dev/smoke.ts e2e-output http://localhost:3000",

@@ -98,3 +98,19 @@ Add `scripts/shorts/stills.mjs` (bundle once, temp on D:), `sbs_sheet.py` and `s
 3. **Script writing:** `qwen3:0.6b` cannot write a sourced 8-beat script and Ollama is not installed. For now I
    write the script in-session and you approve it; the generator (item 1) can call a larger local model or the
    Claude API later. Is that acceptable?
+
+## Phase 3 result (2026-12-08)
+
+Final: `data/shorts/lake/lake_2k.mp4`, 1440x2560, 30 fps, 1998 frames, 66.6 s. QA: PASS (no black, white, frozen or
+pop frames; -15.0 LUFS, true peak -1.2 dBFS; audio as long as the picture). Side-by-side sheets against the
+reference's frames: `out/compare/final/sbs_a.jpg`, `sbs_b.jpg` (local only; reference frames are not redistributed).
+
+| Area | Ours / 10 | Why |
+| --- | --- | --- |
+| Colour | 6 | Clean day and golden palettes, but few hues per shot and the grass is a flat saturated green. |
+| Lighting | 5 | Two-tone shading and sun shadows work; no practical lights, light shafts, night or interior mood. |
+| Ink | 6 | Consistent outlines on world and characters; far objects are outline-only ghosts in the fog. |
+| Textures | 4 | Painted dabs and ripples only; the reference has signs, wood grain, tiles, props with graphic detail. |
+| Characters | 6 | Readable, expressive, lit by the scene; fewer costume details and less acting per shot. |
+| Depth | 5 | Fog, depth of field and clouds; little foreground framing and thin mid-ground. |
+| Composition | 5 | Subjects are framed and readable; several wides are half empty water or grass, and there are no captions. |

@@ -1,6 +1,6 @@
 // Stage "render": Remotion renders the picture (silent), then FFmpeg muxes the mixed audio.
-//   node scripts/shorts/render.mjs <short> <Composition> [--scale 1.3333] [--crf 16] [--audio data/shorts/<short>/mix.wav] [--out file.mp4]
-// --scale 1.3333 gives the 1440x2560 final; --scale 0.5 a quick preview. Remotion's temp files go to SHORTS_TMP
+//   node scripts/shorts/render.mjs <short> <Composition> [--scale 0.5] [--crf 16] [--audio data/shorts/<short>/mix.wav] [--out file.mp4]
+// The default is the 1440x2560 final (scale 1440/1080 exactly, so both sides stay whole pixels); --scale 0.5 is a quick preview. Remotion's temp files go to SHORTS_TMP
 // (default D:/remotion-tmp) because the system drive is nearly full. Also writes shots.json for the QA script.
 import fs from "node:fs";
 import path from "node:path";
@@ -15,7 +15,7 @@ const [short, id, ...rest] = process.argv.slice(2);
 const opt = (name, def) => { const i = rest.indexOf("--" + name); return i >= 0 ? rest[i + 1] : def; };
 if (!short || !id) { console.error("usage: render.mjs <short> <Composition> [--scale n] [--crf n] [--audio wav] [--out mp4]"); process.exit(2); }
 const ROOT = path.resolve(import.meta.dirname, "../..");
-const dir = path.join(ROOT, "data/shorts", short), scale = Number(opt("scale", "1.3333")), crf = Number(opt("crf", "16"));
+const dir = path.join(ROOT, "data/shorts", short), scale = opt("scale") ? Number(opt("scale")) : 1440 / 1080, crf = Number(opt("crf", "16"));
 const tag = scale >= 1.3 ? "2k" : scale >= 1 ? "1080" : "preview";
 const silent = path.join(dir, `video_${tag}.mp4`), out = path.resolve(opt("out", path.join(dir, `${short}_${tag}.mp4`))), audio = path.resolve(opt("audio", path.join(dir, "mix.wav")));
 fs.mkdirSync(dir, { recursive: true });
