@@ -1,6 +1,6 @@
 # The Lake That Went Down the Drain (script v1, 2026-12-08)
 
-Status: **waiting for approval**. Nothing is voiced or rendered until this is approved.
+Status: **approved** (2026-12-08). Change this line back to "waiting for approval" after any rewrite; the pipeline stops there.
 
 ## Facts and sources
 All from Wikipedia, "Lake Peigneur" (https://en.wikipedia.org/wiki/Lake_Peigneur), read 2026-12-08; drill-stuck detail

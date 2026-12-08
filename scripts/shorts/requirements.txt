@@ -2,3 +2,5 @@
 #   .venv/Scripts/python -m pip install -r scripts/shorts/requirements.txt
 numpy
 Pillow
+scipy
+faster-whisper
