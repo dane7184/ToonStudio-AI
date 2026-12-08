@@ -3,7 +3,20 @@
 // with depth of field.
 import * as THREE from "three";
 import { twoTone } from "../../engine/shade";
+import { Cast, lidAt, walk } from "../../engine/cast";
+import { EXPRESSIONS, type Look } from "../../engine/toon";
 import type { Cam, Show, ShowScene, V3 } from "../../engine/types";
+
+/** Test cast: one of each hair and hat, on our skin and shirt palettes. */
+const PEOPLE: Look[] = [
+  { skin: "#f6cfa6", shirt: "#d4483b", hair: "hardhat", hairCol: "#f2b632", stripe: "#f4e9d0" },
+  { skin: "#c98f62", shirt: "#3f6fc4", hair: "tuft", hairCol: "#2b2030" },
+  { skin: "#8d5a3b", shirt: "#e0a02f", hair: "curls", hairCol: "#2b2030" },
+  { skin: "#f2d6b8", shirt: "#4c9a6a", hair: "bob", hairCol: "#a4532a" },
+  { skin: "#e0aa7c", shirt: "#7d5aa6", hair: "cap", hairCol: "#2f6f8f" },
+  { skin: "#f6cfa6", shirt: "#6b7480", hair: "helmet", hairCol: "#d9d2c4" },
+  { skin: "#b9784c", shirt: "#d9d2c4", hair: "none" },
+];
 
 const mat = (c: string) => twoTone(new THREE.MeshLambertMaterial({ color: c }));
 function add(parent: THREE.Object3D, geo: THREE.BufferGeometry, m: THREE.Material, p: V3, ry = 0) {
@@ -49,21 +62,38 @@ function create(): ShowScene {
     house(root, 10.5, -11 - i * 11, i + 2);
     tree(root, i % 2 ? -5.6 : 5.6, -2 - i * 9, 0.9 + (i % 3) * 0.15);
   }
-  // stand-ins for characters until the billboard cards exist
-  add(root, new THREE.CapsuleGeometry(0.32, 1.0, 6, 14), mat("#d4483b"), [-0.7, 0.82, -3]);
-  add(root, new THREE.CapsuleGeometry(0.3, 0.9, 6, 14), mat("#3f6fc4"), [0.8, 0.75, -4.2]);
-  add(root, new THREE.BoxGeometry(0.7, 0.7, 0.7), mat("#c99a4b"), [1.9, 0.35, -2.4], 0.5);
-  return { root, update() {} };
+  const cast = new Cast(root);
+  return {
+    root,
+    update(id, f, cam) {
+      cast.begin(cam);
+      if (id <= 3) {
+        cast.person(PEOPLE[0], { expr: "worried", blink: lidAt(f, 1), arms: [6, 120] }, { x: -0.7, y: 0, z: -3 });
+        cast.person(PEOPLE[1], { expr: "smug", blink: lidAt(f, 2) }, { x: 0.8, y: 0, z: -4.2 });
+        cast.person(PEOPLE[3], { expr: "shock", blink: lidAt(f, 3), arms: [70, 70] }, { x: 2.0, y: 0, z: -2.6 });
+      } else if (id === 4) {
+        // expression sheet: 14 faces in two rows
+        EXPRESSIONS.forEach((expr, i) => cast.person(PEOPLE[i % PEOPLE.length], { expr }, { x: ((i % 5) - 2) * 1.3, y: 4.4 - Math.floor(i / 5) * 2.2, z: -40 }));
+      } else {
+        // walk strip: eight phases of one cycle, with the bob and lean the walk uses
+        for (let i = 0; i < 8; i++) { const w = walk(i * 0.2); cast.person(PEOPLE[i % 2], { expr: "smile", phase: w.phase }, { x: ((i % 4) - 1.5) * 1.3, y: w.bob + (i < 4 ? 2.3 : 0), z: -40, lean: w.lean }); }
+      }
+      cast.end();
+    },
+  };
 }
 
 const SHOTS = [
   { id: 1, a: 0, b: 60, light: "day" as const },
   { id: 2, a: 60, b: 120, light: "golden" as const },
   { id: 3, a: 120, b: 180, light: "day" as const },
+  { id: 4, a: 180, b: 183, light: "day" as const },
+  { id: 5, a: 183, b: 186, light: "day" as const },
 ];
 const lerp = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 function camAt(id: number, f: number): Cam {
   const s = SHOTS[id - 1], u = (f - s.a) / (s.b - s.a);
+  if (id >= 4) return { pos: [0, 3.2, -26.5], look: [0, 3.2, -40], fov: 40, roll: 0 };
   if (id === 3) return { pos: lerp([1.6, 1.35, 0.6], [1.45, 1.33, 0.3], u), look: [-0.4, 0.95, -3.2], fov: 34, roll: 0 };
   return { pos: lerp([2.2, 2.4, 9], [2.1, 2.35, 8.4], u), look: [0, 2.6, -14], fov: 40, roll: 0 };
 }
@@ -71,10 +101,10 @@ function camAt(id: number, f: number): Cam {
 export const lookdev: Show = {
   id: "Lookdev",
   fps: 30,
-  total: 180,
+  total: 186,
   shots: SHOTS,
-  layersAt: (f) => [{ id: SHOTS.find((s) => f >= s.a && f < s.b)?.id ?? 3, alpha: 1 }],
+  layersAt: (f) => [{ id: SHOTS.find((s) => f >= s.a && f < s.b)?.id ?? 5, alpha: 1 }],
   camAt,
-  dofAt: (f) => (f >= 120 ? { cInf: 13, focus: [-0.7, 1.3, -3] } : { cInf: 0 }),
+  dofAt: (f) => (f >= 120 && f < 180 ? { cInf: 13, focus: [-0.7, 1.3, -3] } : { cInf: 0 }),
   create,
 };

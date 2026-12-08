@@ -347,7 +347,7 @@ for what exists and how to tune it. Test stills: `node scripts/shorts/stills.mjs
 The shorts engine adapts techniques and code from
 [claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) by Mr omi (MIT License, Copyright (c) 2026
 Mr omi): `apps/shorts/src/engine/shade.ts`, `lights.ts`, `ink.ts`, `lensblur.ts` and `grade.ts` are adapted from its
-`templates/bridge/` files of the same names; `rig.ts` and `Stage.tsx` follow its `world.ts` and `Bridge.tsx`;
+`templates/bridge/` files of the same names, as is `cardshade.ts`; `cast.ts` follows its card technique; `rig.ts` and `Stage.tsx` follow its `world.ts` and `Bridge.tsx`;
 `scripts/shorts/sbs_sheet.py` is adapted from its `templates/scripts/`. Each file names its source in its header.
 Stories, characters, sets and shots in this repository are our own.
 
