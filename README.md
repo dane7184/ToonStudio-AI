@@ -336,6 +336,21 @@ only reference asset ids that exist.
   sub-1 GB quantised Qwen model through Ollama, only one model is loaded at a time, and rendering
   is limited to one job.
 
+## Shorts pipeline (in progress)
+
+`apps/shorts` renders vertical story shorts: 2D cartoon cards in a three.js world, through Remotion. It is separate
+from the editor and shares nothing with it but the repository. See `GAP_REPORT.md` for the plan and `CHANGELOG.md`
+for what exists and how to tune it. Test stills: `node scripts/shorts/stills.mjs Lookdev out/x_ 10,70,150`.
+
+### Credits
+
+The shorts engine adapts techniques and code from
+[claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) by Mr omi (MIT License, Copyright (c) 2026
+Mr omi): `apps/shorts/src/engine/shade.ts`, `lights.ts`, `ink.ts`, `lensblur.ts` and `grade.ts` are adapted from its
+`templates/bridge/` files of the same names; `rig.ts` and `Stage.tsx` follow its `world.ts` and `Bridge.tsx`;
+`scripts/shorts/sbs_sheet.py` is adapted from its `templates/scripts/`. Each file names its source in its header.
+Stories, characters, sets and shots in this repository are our own.
+
 ## Roadmap
 
 | Phase | Scope | State |

@@ -1,0 +1,4 @@
+# Python tools of the shorts pipeline (QA, comparison sheets, sound). Install into .venv:
+#   .venv/Scripts/python -m pip install -r scripts/shorts/requirements.txt
+numpy
+Pillow

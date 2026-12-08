@@ -1,0 +1,80 @@
+// Look-development set: a neutral street used to tune the engine (sky, light, ink, lens, grade) and to take
+// before/after stills. It tells no story. Shot 1 is day, shot 2 the same view at golden hour, shot 3 a close view
+// with depth of field.
+import * as THREE from "three";
+import { twoTone } from "../../engine/shade";
+import type { Cam, Show, ShowScene, V3 } from "../../engine/types";
+
+const mat = (c: string) => twoTone(new THREE.MeshLambertMaterial({ color: c }));
+function add(parent: THREE.Object3D, geo: THREE.BufferGeometry, m: THREE.Material, p: V3, ry = 0) {
+  const o = new THREE.Mesh(geo, m);
+  o.position.set(...p); o.rotation.y = ry; o.castShadow = true; o.receiveShadow = true;
+  parent.add(o);
+  return o;
+}
+
+const WALLS = ["#b9654a", "#e6d7b4", "#c99a4b", "#c4775a", "#d9c7a3", "#a9705c"];
+const ROOFS = ["#5d5a6b", "#7a4a3c", "#4f5b66"];
+
+function house(parent: THREE.Object3D, x: number, z: number, i: number) {
+  const w = 6 + (i % 3), h = [7, 8.4, 9.8][i % 3], d = 7;
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  add(g, new THREE.BoxGeometry(w, h, d), mat(WALLS[i % WALLS.length]), [0, h / 2, 0]);
+  add(g, new THREE.BoxGeometry(w + 0.3, 0.5, d + 0.3), mat("#8d8478"), [0, 0.25, 0]);
+  const roof = add(g, new THREE.CylinderGeometry(0.01, (w + 0.8) / Math.SQRT2, 2.6, 4, 1), mat(ROOFS[i % ROOFS.length]), [0, h + 1.3, 0], Math.PI / 4);
+  roof.scale.z = (d + 0.8) / (w + 0.8);
+  add(g, new THREE.BoxGeometry(0.9, 2.2, 0.9), mat("#8a5a48"), [w * 0.25, h + 2.2, 0]);
+  const side = x < 0 ? 1 : -1; // door and windows face the street
+  add(g, new THREE.BoxGeometry(0.12, 2.3, 1.2), mat("#4a3327"), [side * (w / 2 + 0.03), 1.15, 0]);
+  for (const zz of [-2.1, 2.1]) for (const yy of [1.9, h - 2.2]) add(g, new THREE.BoxGeometry(0.1, 1.5, 1.1), mat("#33435e"), [side * (w / 2 + 0.03), yy, zz]);
+  parent.add(g);
+}
+
+function tree(parent: THREE.Object3D, x: number, z: number, s: number) {
+  add(parent, new THREE.CylinderGeometry(0.16 * s, 0.24 * s, 2.2 * s, 7), mat("#6b4a35"), [x, 1.1 * s, z]);
+  add(parent, new THREE.IcosahedronGeometry(1.5 * s, 1), mat("#4f9a45"), [x, 3.1 * s, z]);
+  add(parent, new THREE.IcosahedronGeometry(1.0 * s, 1), mat("#5cab4c"), [x + 0.7 * s, 3.9 * s, z + 0.3 * s]);
+}
+
+function create(): ShowScene {
+  const root = new THREE.Group();
+  const ground = add(root, new THREE.PlaneGeometry(1200, 1200), mat("#6fae55"), [0, 0, 0]);
+  ground.rotation.x = -Math.PI / 2; ground.castShadow = false;
+  const road = add(root, new THREE.BoxGeometry(7, 0.06, 400), mat("#b9ad9c"), [0, 0.03, -150]);
+  road.castShadow = false;
+  for (const sx of [-1, 1]) add(root, new THREE.BoxGeometry(1.6, 0.16, 400), mat("#d8cfbf"), [sx * 4.3, 0.08, -150]).castShadow = false;
+  for (let i = 0; i < 12; i++) {
+    house(root, -10.5, -6 - i * 11, i);
+    house(root, 10.5, -11 - i * 11, i + 2);
+    tree(root, i % 2 ? -5.6 : 5.6, -2 - i * 9, 0.9 + (i % 3) * 0.15);
+  }
+  // stand-ins for characters until the billboard cards exist
+  add(root, new THREE.CapsuleGeometry(0.32, 1.0, 6, 14), mat("#d4483b"), [-0.7, 0.82, -3]);
+  add(root, new THREE.CapsuleGeometry(0.3, 0.9, 6, 14), mat("#3f6fc4"), [0.8, 0.75, -4.2]);
+  add(root, new THREE.BoxGeometry(0.7, 0.7, 0.7), mat("#c99a4b"), [1.9, 0.35, -2.4], 0.5);
+  return { root, update() {} };
+}
+
+const SHOTS = [
+  { id: 1, a: 0, b: 60, light: "day" as const },
+  { id: 2, a: 60, b: 120, light: "golden" as const },
+  { id: 3, a: 120, b: 180, light: "day" as const },
+];
+const lerp = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+function camAt(id: number, f: number): Cam {
+  const s = SHOTS[id - 1], u = (f - s.a) / (s.b - s.a);
+  if (id === 3) return { pos: lerp([1.6, 1.35, 0.6], [1.45, 1.33, 0.3], u), look: [-0.4, 0.95, -3.2], fov: 34, roll: 0 };
+  return { pos: lerp([2.2, 2.4, 9], [2.1, 2.35, 8.4], u), look: [0, 2.6, -14], fov: 40, roll: 0 };
+}
+
+export const lookdev: Show = {
+  id: "Lookdev",
+  fps: 30,
+  total: 180,
+  shots: SHOTS,
+  layersAt: (f) => [{ id: SHOTS.find((s) => f >= s.a && f < s.b)?.id ?? 3, alpha: 1 }],
+  camAt,
+  dofAt: (f) => (f >= 120 ? { cInf: 13, focus: [-0.7, 1.3, -3] } : { cInf: 0 }),
+  create,
+};

@@ -6,6 +6,7 @@
   "workspaces": [
     "apps/web",
     "apps/renderer",
+    "apps/shorts",
     "packages/*"
   ],
   "scripts": {
@@ -24,7 +25,7 @@
     "perf": "tsx scripts/dev/perf.ts http://localhost:3000 http://127.0.0.1:8000",
     "bench": "tsx --tsconfig apps/web/tsconfig.json scripts/dev/bench.ts",
     "e2e:story": "tsx scripts/dev/e2e-story.ts e2e-output http://localhost:3000 http://127.0.0.1:8000",
-    "typecheck": "tsc -p apps/web --noEmit && tsc -p apps/renderer --noEmit",
+    "typecheck": "tsc -p apps/web --noEmit && tsc -p apps/renderer --noEmit && tsc -p apps/shorts --noEmit",
     "lint": "npm run lint --workspace apps/web"
   },
   "devDependencies": {

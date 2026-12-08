@@ -1,0 +1,22 @@
+{
+  "name": "shorts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Animated story shorts: 2D cartoon cards in a three.js world, rendered with Remotion",
+  "type": "module",
+  "dependencies": {
+    "@react-three/fiber": "^9.0.0",
+    "@react-three/postprocessing": "^3.0.0",
+    "@remotion/bundler": "4.0.547",
+    "@remotion/renderer": "4.0.547",
+    "@remotion/three": "4.0.547",
+    "postprocessing": "^6.36.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "remotion": "4.0.547",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0"
+  }
+}
