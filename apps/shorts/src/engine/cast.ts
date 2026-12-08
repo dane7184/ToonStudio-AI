@@ -47,15 +47,26 @@ class Actor {
   }
 }
 
-export type Placement = { x: number; y: number; z: number; scale?: number; mirror?: boolean; /** lean in degrees, positive = toward screen right */ lean?: number };
+/** Unlit effect card (splash, bubbles, a crab on a line): hard cut-out, or soft and see-through for mist. */
+class Fx {
+  hard = new THREE.MeshBasicMaterial({ alphaTest: 0.5, side: THREE.DoubleSide });
+  soft = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.hard);
+  constructor(parent: THREE.Object3D) { this.mesh.layers.set(NOINK); this.mesh.renderOrder = 2; parent.add(this.mesh); }
+}
+export type FxPlacement = { x: number; y: number; z: number; w: number; h: number; soft?: boolean; opacity?: number; tint?: [number, number, number]; spin?: number };
+
+export type Placement = { x: number; y: number; z: number; scale?: number; mirror?: boolean; /** no contact shadow (standing in a boat, in water) */ noBlob?: boolean; /** lean in degrees, positive = toward screen right */ lean?: number };
 
 export class Cast {
   private actors: Actor[] = [];
   private n = 0;
+  private fxs: Fx[] = [];
+  private nf = 0;
   private cam!: THREE.PerspectiveCamera;
   constructor(private parent: THREE.Object3D) {}
 
-  begin(cam: THREE.PerspectiveCamera) { this.n = 0; this.cam = cam; }
+  begin(cam: THREE.PerspectiveCamera) { this.n = 0; this.nf = 0; this.cam = cam; }
 
   person(look: Look, pose: Pose, p: Placement) {
     while (this.actors.length <= this.n) this.actors.push(new Actor(this.parent));
@@ -66,7 +77,7 @@ export class Cast {
     const q: Pose = { ...pose, blink: pose.blink === undefined ? undefined : Math.round(pose.blink * 2) / 2, phase: pose.phase === undefined ? undefined : Math.round((((pose.phase % 1) + 1) % 1) * 24) / 24 % 1 };
     const tex = texture(JSON.stringify([look, q, k]), CARD_W * k, CARD_H * k, (g) => { g.scale(k, k); drawPerson(g, look, q); });
     a.mat.map = tex; a.dmat.map = tex;
-    a.mesh.visible = a.blob.visible = true;
+    a.mesh.visible = true; a.blob.visible = !p.noBlob;
     a.mesh.position.set(p.x, p.y, p.z);
     a.mesh.scale.set(p.mirror ? -s : s, s, s);
     a.mesh.rotation.set(0, Math.atan2(this.cam.position.x - p.x, this.cam.position.z - p.z), THREE.MathUtils.degToRad(-(p.lean ?? 0)));
@@ -74,7 +85,20 @@ export class Cast {
     a.blob.scale.set(0.95 * s, 1, 0.5 * s);
   }
 
-  end() { for (let i = this.n; i < this.actors.length; i++) this.actors[i].mesh.visible = this.actors[i].blob.visible = false; }
+  /** Camera-facing effect card; `draw` paints a cw x ch canvas once per key. Centre of the card at x, y, z. */
+  card(key: string, cw: number, ch: number, draw: (g: CanvasRenderingContext2D) => void, p: FxPlacement) {
+    while (this.fxs.length <= this.nf) this.fxs.push(new Fx(this.parent));
+    const a = this.fxs[this.nf++], mat = p.soft ? a.soft : a.hard;
+    mat.map = texture("fx|" + key, cw, ch, draw); mat.opacity = p.opacity ?? 1; mat.color.setRGB(...(p.tint ?? [1, 1, 1]));
+    a.mesh.material = mat; a.mesh.visible = true;
+    a.mesh.position.set(p.x, p.y, p.z); a.mesh.scale.set(p.w, p.h, 1);
+    a.mesh.quaternion.copy(this.cam.quaternion); a.mesh.rotateZ(p.spin ?? 0);
+  }
+
+  end() {
+    for (let i = this.n; i < this.actors.length; i++) this.actors[i].mesh.visible = this.actors[i].blob.visible = false;
+    for (let i = this.nf; i < this.fxs.length; i++) this.fxs[i].mesh.visible = false;
+  }
 }
 
 const hash = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
